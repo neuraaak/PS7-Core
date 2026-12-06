@@ -1,8 +1,9 @@
 name: 01 · CI
 
+# Runs on PRs, and on main as the release gate via workflow_call from
+# 02-tag-sync (no bare `push` trigger → one CI run per change, no double runs).
+
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_call:
