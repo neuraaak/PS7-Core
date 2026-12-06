@@ -9,3 +9,9 @@ desktop.ini
 
 # Plans et specs de travail (superpowers)
 .superpowers/
+
+# Resultats Pester / CI
+TestResults/
+
+# JetBrains
+.idea/

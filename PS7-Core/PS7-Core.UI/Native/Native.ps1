@@ -1,4 +1,4 @@
-<#
+﻿<#
     Backend natif de PS7-Core.UI — PowerShell 7 pur, sans dépendance externe.
 
     Utilisé quand PwshSpectreConsole est absent (poste où Spectre est bloqué),

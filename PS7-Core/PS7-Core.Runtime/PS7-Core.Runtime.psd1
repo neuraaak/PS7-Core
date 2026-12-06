@@ -1,4 +1,4 @@
-@{
+﻿@{
     # Script module or binary module file associated with this manifest.
     RootModule        = 'PS7-Core.Runtime.psm1'
 
@@ -26,6 +26,9 @@
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '7.0'
 
+    # Editions of PowerShell supported by this module
+    CompatiblePSEditions = @('Core')
+
     # Functions to export from this module
     FunctionsToExport = @('Assert-PowerShell7', 'Initialize-Logging', 'Write-Log', 'Get-LogContext')
 
@@ -42,8 +45,8 @@
     PrivateData       = @{
         PSData = @{
             Tags       = @('PowerShell', 'Runtime', 'PS7', 'Core')
-            LicenseUri = ''
-            ProjectUri = ''
+            LicenseUri = 'https://github.com/neuraaak/PS7-Core/blob/main/LICENSE'
+            ProjectUri = 'https://github.com/neuraaak/PS7-Core'
         }
     }
 }

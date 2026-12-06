@@ -1,4 +1,4 @@
-<#
+﻿<#
     Scenarios partages par Show-UiBackend.Spectre.ps1 et Show-UiBackend.Native.ps1.
 
     Deux volets :

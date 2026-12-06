@@ -26,6 +26,9 @@
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '7.0'
 
+    # Editions of PowerShell supported by this module
+    CompatiblePSEditions = @('Core')
+
     # Modules that must be imported into the global environment prior to importing this module
     NestedModules     = @(
         'PS7-Core.Runtime\PS7-Core.Runtime.psd1',
@@ -76,8 +79,8 @@
     PrivateData       = @{
         PSData = @{
             Tags         = @('PowerShell', 'Utilities', 'UI', 'Crypto', 'Runtime', 'Core')
-            LicenseUri   = ''
-            ProjectUri   = ''
+            LicenseUri   = 'https://github.com/neuraaak/PS7-Core/blob/main/LICENSE'
+            ProjectUri   = 'https://github.com/neuraaak/PS7-Core'
             # Cumulative history for the whole library. The submodule manifests
             # carry none: one version, one changelog.
             ReleaseNotes = @'

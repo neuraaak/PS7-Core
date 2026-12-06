@@ -1,5 +1,11 @@
 # PS7-Core
 
+[![CI](https://github.com/neuraaak/PS7-Core/actions/workflows/02-tag-sync.yml/badge.svg?branch=main)](https://github.com/neuraaak/PS7-Core/actions/workflows/02-tag-sync.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PowerShell 7+](https://img.shields.io/badge/PowerShell-7%2B-5391FE.svg?logo=powershell&logoColor=white)](https://github.com/PowerShell/PowerShell)
+
+_Reusable PowerShell 7+ module library: runtime guard and logging, console UI, hashing._
+
 Bibliothèque de modules PowerShell réutilisables, **PowerShell 7+ uniquement**.
 
 Le nom porte la contrainte : ce module suppose PS7, et rien d'autre —
@@ -276,6 +282,24 @@ seuls — la jonction cible le dossier parent et le consommateur importe
 ferait que dériver. `ModuleVersion` fait foi : les blocs `.NOTES` ne portent
 plus de numéro, et l'historique cumulatif vit dans le seul `ReleaseNotes` du
 manifeste racine.
+
+## Publication
+
+Les versions sont publiées en **releases GitHub** (pas de PowerShell Gallery) :
+
+1. Changer la version des quatre manifestes d'un coup :
+
+   ```powershell
+   pwsh -NoProfile -File scripts/Update-Version.ps1 -Version 1.5.0
+   ```
+
+   Le script refuse tout ce qui n'est pas `X.Y.Z` et accepte `-WhatIf`. La CI
+   échoue si les manifestes ne portent pas le même `ModuleVersion`.
+2. Mettre à jour `CHANGELOG.md`, puis fusionner sur `main`.
+3. Le workflow `02-tag-sync` repasse la CI, puis, si le tag `vX.Y.Z` n'existe
+   pas encore, le crée et publie la release avec des notes générées par
+   [git-cliff](https://git-cliff.org/) (`cliff.toml`) à partir des commits
+   Conventional Commits. Une fusion sans changement de version ne publie rien.
 
 ## Ajouter une fonction
 

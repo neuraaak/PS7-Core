@@ -1,4 +1,4 @@
-<#
+﻿<#
     Backend Spectre.Console de PS7-Core.UI, adossé à PwshSpectreConsole.
 
     Dot-sourcé par PS7-Core.UI.psm1 au chargement du module, TOUJOURS — y compris

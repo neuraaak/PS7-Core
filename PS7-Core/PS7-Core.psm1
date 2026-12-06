@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     PS7-Core - Complete PowerShell utilities suite.
 

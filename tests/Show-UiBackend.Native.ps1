@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Controle du backend UI Native : robustesse + rendu visuel.
 

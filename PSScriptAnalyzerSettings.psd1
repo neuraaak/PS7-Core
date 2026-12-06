@@ -1,4 +1,4 @@
-<#
+﻿<#
     Configuration PSScriptAnalyzer de PS7-Core.
 
     Detectee automatiquement par l'extension PowerShell de VS Code : c'est la
@@ -16,8 +16,8 @@
     `catch` sur leur propre ligne), 4 espaces. Ce n'est pas un gout : c'est ce
     que fait deja tout le code de ce depot.
 
-    Jumeau : PS5-Core/PSScriptAnalyzerSettings.psd1. Les deux fichiers sont
-    identiques a UNE regle pres, PSUseBOMForUnicodeEncodedFile — voir plus bas.
+    Jumeau : PS5-Core/PSScriptAnalyzerSettings.psd1. Depuis le passage au BOM
+    partout, PSUseBOMForUnicodeEncodedFile est active ici aussi.
 #>
 
 @{
@@ -33,12 +33,6 @@
         # et n'alterent aucun etat systeme : -WhatIf n'aurait rien a annoncer.
         # C'est le verbe qui declenche la regle, pas le comportement.
         'PSUseShouldProcessForStateChangingFunctions',
-
-        # Decision explicite du .gitattributes de CE depot : PowerShell 7 lit
-        # l'UTF-8 sans BOM sans probleme, le BOM n'est pas exige ici. NE PAS
-        # transposer a PS5-Core, ou son absence fait lire les .ps1 en ANSI par
-        # Windows PowerShell 5.1 et corrompt les accents.
-        'PSUseBOMForUnicodeEncodedFile',
 
         # Severity Information, et se declenche sur des fonctions dont le type
         # de retour est deja documente dans l'aide.

@@ -1,0 +1,88 @@
+name: 01 · CI
+
+# Runs on PRs, and on main as the release gate via workflow_call from
+# 02-tag-sync (no bare `push` trigger → one CI run per change, no double runs).
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check UTF-8 BOM on PowerShell files
+        run: |
+          $missing = git ls-files '*.ps1' '*.psm1' '*.psd1' | Where-Object {
+              $bytes = [System.IO.File]::ReadAllBytes((Join-Path $PWD $_))
+              -not ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF)
+          }
+          if ($missing) {
+              $missing | ForEach-Object { Write-Output "::error file=$_::UTF-8 BOM missing" }
+              exit 1
+          }
+          Write-Output 'All PowerShell files have a UTF-8 BOM.'
+
+      # ModuleVersion of the root manifest is the single source of truth: the
+      # four manifests must move together (see scripts/Update-Version.ps1).
+      - name: Check manifests share one ModuleVersion
+        run: |
+          $versions = @(git ls-files '*.psd1' | Where-Object { $_ -like 'PS7-Core/*' } | ForEach-Object {
+              [pscustomobject]@{
+                  Manifest = $_
+                  Version  = (Import-PowerShellDataFile -Path $_).ModuleVersion
+              }
+          })
+          $versions | ForEach-Object { Write-Output "$($_.Version)  $($_.Manifest)" }
+          if ($versions.Count -ne 4) {
+              Write-Output "::error::Expected 4 module manifests, found $($versions.Count)"
+              exit 1
+          }
+          $distinct = @($versions.Version | Sort-Object -Unique)
+          if ($distinct.Count -ne 1) {
+              Write-Output "::error::Manifests disagree on ModuleVersion: $($distinct -join ', ')"
+              exit 1
+          }
+          Write-Output "All manifests at ModuleVersion $($distinct[0])."
+
+      - name: Install Pester and PSScriptAnalyzer
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
+
+      - name: PSScriptAnalyzer
+        run: |
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $results | Format-Table -AutoSize -Property Severity, RuleName, ScriptName, Line
+          $errors = @($results | Where-Object Severity -eq 'Error')
+          if ($errors.Count -gt 0) {
+              Write-Output "::error::$($errors.Count) PSScriptAnalyzer error(s)"
+              exit 1
+          }
+
+      - name: Pester
+        run: |
+          Import-Module Pester -MinimumVersion 5.5.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputPath = 'TestResults/pester.xml'
+          Invoke-Pester -Configuration $config

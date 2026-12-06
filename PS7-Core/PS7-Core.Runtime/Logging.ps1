@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     File logging for PS7-Core, opt-in and dependency-free.
 
