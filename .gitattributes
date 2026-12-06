@@ -10,11 +10,10 @@
 *.psm1 text eol=crlf
 *.psd1 text eol=crlf
 
-# Encodage : contrairement a PS5-Core, ce depot n'exige PAS de BOM. PowerShell 7
-# suppose UTF-8 par defaut et lit correctement un fichier sans BOM ; certains
-# fichiers d'ici en ont un, d'autres non, et c'est sans consequence. Ne pas
-# transposer ici la contrainte stricte de PS5-Core, ou l'absence de BOM fait lire
-# les .ps1 en ANSI a Windows PowerShell 5.1 et corrompt les accents.
+# Encodage : UTF-8 AVEC BOM pour tous les .ps1/.psm1/.psd1, comme PS5-Core.
+# PowerShell 7 n'en a pas besoin, mais une seule regle pour les deux depots evite
+# qu'un fichier copie de l'un a l'autre change de lecture sous Windows
+# PowerShell 5.1. Verifie par la CI et par .editorconfig (charset).
 
 # Documentation : LF, c'est ce qu'attendent les rendus web.
 *.md text eol=lf

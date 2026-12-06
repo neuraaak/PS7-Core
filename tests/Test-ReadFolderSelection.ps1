@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Interactive smoke test for Read-FolderSelection (PS7-Core.UI).
 
