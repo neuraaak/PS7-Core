@@ -17,6 +17,10 @@ Les dates des versions antérieures sont reconstituées depuis l'historique git
 - Intégration continue GitHub Actions (Ubuntu et Windows) : vérification du
   BOM, PSScriptAnalyzer (échec sur la sévérité `Error` uniquement), Pester.
 - Dependabot pour les actions GitHub.
+- Publication versionnée : le workflow `02-tag-sync` crée le tag `vX.Y.Z` et
+  la release GitHub (notes git-cliff) à chaque nouvelle version fusionnée sur
+  `main` ; `scripts/Update-Version.ps1` aligne les quatre manifestes et la CI
+  vérifie qu'ils portent le même `ModuleVersion`.
 - `.editorconfig`, `CHANGELOG.md`, `SECURITY.md`, badges du README.
 
 ### Modifié
