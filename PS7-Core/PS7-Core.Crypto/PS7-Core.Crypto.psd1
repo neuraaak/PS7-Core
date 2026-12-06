@@ -24,7 +24,10 @@
     Description       = 'Cryptographic utilities for file hashing with support for SHA256, SHA1, and MD5 algorithms.'
 
     # Minimum version of the PowerShell engine required by this module
-    PowerShellVersion = '5.1'
+    PowerShellVersion = '7.0'
+
+    # Editions of PowerShell supported by this module
+    CompatiblePSEditions = @('Core')
 
     # Functions to export from this module
     FunctionsToExport = @(
@@ -46,8 +49,8 @@
     PrivateData       = @{
         PSData = @{
             Tags       = @('Crypto', 'Hash', 'SHA256', 'MD5', 'Security')
-            LicenseUri = ''
-            ProjectUri = ''
+            LicenseUri = 'https://github.com/neuraaak/PS7-Core/blob/main/LICENSE'
+            ProjectUri = 'https://github.com/neuraaak/PS7-Core'
         }
     }
 }

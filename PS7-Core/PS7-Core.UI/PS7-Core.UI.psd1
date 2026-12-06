@@ -26,6 +26,9 @@
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '7.0'
 
+    # Editions of PowerShell supported by this module
+    CompatiblePSEditions = @('Core')
+
     # Functions to export from this module
     FunctionsToExport = @(
         'Initialize-EnhancedUI',
@@ -57,8 +60,8 @@
     PrivateData       = @{
         PSData = @{
             Tags       = @('UI', 'Console', 'Spectre', 'Native', 'Output', 'Color')
-            LicenseUri = ''
-            ProjectUri = ''
+            LicenseUri = 'https://github.com/neuraaak/PS7-Core/blob/main/LICENSE'
+            ProjectUri = 'https://github.com/neuraaak/PS7-Core'
         }
     }
 }
