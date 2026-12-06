@@ -1,5 +1,11 @@
 # PS7-Core
 
+[![CI](https://github.com/neuraaak/PS7-Core/actions/workflows/ci.yml/badge.svg)](https://github.com/neuraaak/PS7-Core/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PowerShell 7+](https://img.shields.io/badge/PowerShell-7%2B-5391FE.svg?logo=powershell&logoColor=white)](https://github.com/PowerShell/PowerShell)
+
+_Reusable PowerShell 7+ module library: runtime guard and logging, console UI, hashing._
+
 Bibliothèque de modules PowerShell réutilisables, **PowerShell 7+ uniquement**.
 
 Le nom porte la contrainte : ce module suppose PS7, et rien d'autre —
