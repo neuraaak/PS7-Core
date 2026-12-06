@@ -1,6 +1,6 @@
 # PS7-Core
 
-[![CI](https://github.com/neuraaak/PS7-Core/actions/workflows/ci.yml/badge.svg)](https://github.com/neuraaak/PS7-Core/actions/workflows/ci.yml)
+[![CI](https://github.com/neuraaak/PS7-Core/actions/workflows/01-ci.yml/badge.svg)](https://github.com/neuraaak/PS7-Core/actions/workflows/01-ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PowerShell 7+](https://img.shields.io/badge/PowerShell-7%2B-5391FE.svg?logo=powershell&logoColor=white)](https://github.com/PowerShell/PowerShell)
 
