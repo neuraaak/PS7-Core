@@ -283,6 +283,24 @@ ferait que dériver. `ModuleVersion` fait foi : les blocs `.NOTES` ne portent
 plus de numéro, et l'historique cumulatif vit dans le seul `ReleaseNotes` du
 manifeste racine.
 
+## Publication
+
+Les versions sont publiées en **releases GitHub** (pas de PowerShell Gallery) :
+
+1. Changer la version des quatre manifestes d'un coup :
+
+   ```powershell
+   pwsh -NoProfile -File scripts/Update-Version.ps1 -Version 1.5.0
+   ```
+
+   Le script refuse tout ce qui n'est pas `X.Y.Z` et accepte `-WhatIf`. La CI
+   échoue si les manifestes ne portent pas le même `ModuleVersion`.
+2. Mettre à jour `CHANGELOG.md`, puis fusionner sur `main`.
+3. Le workflow `02-tag-sync` repasse la CI, puis, si le tag `vX.Y.Z` n'existe
+   pas encore, le crée et publie la release avec des notes générées par
+   [git-cliff](https://git-cliff.org/) (`cliff.toml`) à partir des commits
+   Conventional Commits. Une fusion sans changement de version ne publie rien.
+
 ## Ajouter une fonction
 
 Mettre à jour `FunctionsToExport` du `.psd1` **du sous-module et de la
