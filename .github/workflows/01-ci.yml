@@ -37,6 +37,28 @@ jobs:
           }
           Write-Output 'All PowerShell files have a UTF-8 BOM.'
 
+      # ModuleVersion of the root manifest is the single source of truth: the
+      # four manifests must move together (see scripts/Update-Version.ps1).
+      - name: Check manifests share one ModuleVersion
+        run: |
+          $versions = @(git ls-files '*.psd1' | Where-Object { $_ -like 'PS7-Core/*' } | ForEach-Object {
+              [pscustomobject]@{
+                  Manifest = $_
+                  Version  = (Import-PowerShellDataFile -Path $_).ModuleVersion
+              }
+          })
+          $versions | ForEach-Object { Write-Output "$($_.Version)  $($_.Manifest)" }
+          if ($versions.Count -ne 4) {
+              Write-Output "::error::Expected 4 module manifests, found $($versions.Count)"
+              exit 1
+          }
+          $distinct = @($versions.Version | Sort-Object -Unique)
+          if ($distinct.Count -ne 1) {
+              Write-Output "::error::Manifests disagree on ModuleVersion: $($distinct -join ', ')"
+              exit 1
+          }
+          Write-Output "All manifests at ModuleVersion $($distinct[0])."
+
       - name: Install Pester and PSScriptAnalyzer
         run: |
           Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
