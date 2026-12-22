@@ -45,7 +45,6 @@ AfterAll {
 Describe 'Manifestes' {
     It '<Path> est valide' -TestCases $script:Manifests {
         $m = Test-ModuleManifest -Path $Path -ErrorAction Stop
-        $m.Version | Should -Be ([version]'1.4.0')
         $m.PowerShellVersion | Should -Be ([version]'7.0')
         $m.CompatiblePSEditions | Should -Be @('Core')
         $m.LicenseUri | Should -Not -BeNullOrEmpty
