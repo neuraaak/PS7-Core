@@ -6,7 +6,7 @@
     # library: the four manifests move together. The submodules never ship on
     # their own — the junction targets the parent and consumers import PS7-Core —
     # so a version of their own would inform nobody and drift instead.
-    ModuleVersion     = '1.4.0'
+    ModuleVersion     = '1.4.1'
 
     # ID used to uniquely identify this module
     GUID              = '2dc68349-bad7-414e-aff0-b0e58bf64d47'
@@ -78,12 +78,21 @@
     # Private data to pass to the module specified in RootModule/ModuleToProcess
     PrivateData       = @{
         PSData = @{
-            Tags         = @('PowerShell', 'Utilities', 'UI', 'Crypto', 'Runtime', 'Core')
+            Tags         = @('PowerShell', 'Utilities', 'UI', 'Crypto', 'Runtime', 'Core', 'PSEdition_Core', 'Windows', 'Linux')
             LicenseUri   = 'https://github.com/neuraaak/PS7-Core/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/neuraaak/PS7-Core'
             # Cumulative history for the whole library. The submodule manifests
             # carry none: one version, one changelog.
             ReleaseNotes = @'
+1.4.1
+- Premiere version publiee sur la PowerShell Gallery. Aucun changement de code.
+
+1.4.0
+- PS7-Core.UI : Read-Confirmation, Read-TextInput et Start-Spinner.
+- PS7-Core.UI : le markup Spectre est echappe dans la barre de progression.
+- PS7-Core.Runtime : la journalisation n'herite plus d'un -WhatIf de l'appelant.
+- PS7-Core.Crypto : PowerShellVersion corrige de 5.1 en 7.0.
+
 1.3.0
 - PS7-Core.Runtime : logging fichier opt-in (Initialize-Logging, Write-Log,
   Get-LogContext). Aucune dependance ajoutee, rien n'est ecrit sans appel

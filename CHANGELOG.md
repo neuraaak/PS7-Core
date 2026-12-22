@@ -4,13 +4,43 @@ Toutes les modifications notables de ce projet sont consignées ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le
 projet adhère au [versionnage sémantique](https://semver.org/lang/fr/).
-Les dates des versions antérieures sont reconstituées depuis l'historique git
-(aucun tag n'a été posé).
+Les dates des versions antérieures à 1.4.0 sont reconstituées depuis
+l'historique git (aucun tag n'a été posé).
 
 ## [Non publié]
 
+## [1.4.1] - 2026-12-23
+
+Aucun changement de code dans le module.
+
 ### Ajouté
 
+- Publication sur la PowerShell Gallery (`03-publish`), avec le `.nupkg` joint
+  à la release GitHub. Le package contient la licence MIT.
+- `scripts/Invoke-Check.ps1` : mêmes contrôles en local, en CI et avant
+  publication. Il vérifie aussi que `CHANGELOG.md` et `ReleaseNotes` décrivent
+  la version courante.
+- `scripts/Build-Package.ps1` : construit le package, l'installe depuis un dépôt
+  jetable et contrôle ses exports. Lancé sur chaque pull request.
+- `CONTRIBUTING.md`, `AGENTS.md`, documentation des workflows, hooks pre-commit
+  et configuration markdownlint.
+
+### Modifié
+
+- README : installation depuis la PowerShell Gallery, badges alignés sur les
+  autres bibliothèques.
+
+### Corrigé
+
+- Manifeste racine : `ReleaseNotes` s'arrêtait à la version 1.3.0.
+- Tests : la version attendue était codée en dur, donc toute montée de version
+  faisait échouer la CI.
+
+## [1.4.0] - 2026-12-06
+
+### Ajouté
+
+- `PS7-Core.UI` : `Read-Confirmation`, `Read-TextInput` et `Start-Spinner`.
 - Suite Pester 5 non interactive `tests/PS7-Core.Tests.ps1` (manifestes,
   exports, vecteurs de hachage, backend Native). Ne requiert pas
   PwshSpectreConsole ; les scripts de test existants sont conservés.
@@ -33,19 +63,10 @@ Les dates des versions antérieures sont reconstituées depuis l'historique git
 
 ### Corrigé
 
-- `PS7-Core.Crypto` déclarait `PowerShellVersion = '5.1'` au lieu de `7.0`.
-
-## [1.4.0] - 2026-09-13
-
-### Ajouté
-
-- `PS7-Core.UI` : `Read-Confirmation`, `Read-TextInput` et `Start-Spinner`.
-
-### Corrigé
-
 - `PS7-Core.UI` : le markup Spectre est échappé dans la barre de progression.
 - `PS7-Core.Runtime` : la journalisation n'hérite plus d'un `-WhatIf` de
   l'appelant.
+- `PS7-Core.Crypto` déclarait `PowerShellVersion = '5.1'` au lieu de `7.0`.
 
 ## [1.3.0] - 2026-09-09
 
@@ -84,4 +105,6 @@ Les dates des versions antérieures sont reconstituées depuis l'historique git
   `Assert-PowerShell7`, UI console Spectre.Console, hachage de fichiers et de
   chaînes.
 
-[Non publié]: https://github.com/neuraaak/PS7-Core/commits/main
+[Non publié]: https://github.com/neuraaak/PS7-Core/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/neuraaak/PS7-Core/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/neuraaak/PS7-Core/releases/tag/v1.4.0

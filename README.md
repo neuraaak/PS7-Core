@@ -1,16 +1,20 @@
 # PS7-Core
 
-[![CI](https://github.com/neuraaak/PS7-Core/actions/workflows/02-tag-sync.yml/badge.svg?branch=main)](https://github.com/neuraaak/PS7-Core/actions/workflows/02-tag-sync.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PowerShell 7+](https://img.shields.io/badge/PowerShell-7%2B-5391FE.svg?logo=powershell&logoColor=white)](https://github.com/PowerShell/PowerShell)
+[![PSGallery version](https://img.shields.io/powershellgallery/v/PS7-Core?style=flat&label=PSGallery&logo=powershell&logoColor=white&cacheSeconds=900)](https://www.powershellgallery.com/packages/PS7-Core)
+[![PowerShell versions](https://img.shields.io/badge/PowerShell-7%2B-5391FE?style=flat&logo=powershell&logoColor=white&cacheSeconds=900)](https://github.com/PowerShell/PowerShell)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat&logo=github&logoColor=white&cacheSeconds=900)](https://github.com/neuraaak/PS7-Core/blob/main/LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/neuraaak/PS7-Core/02-tag-sync.yml?branch=main&style=flat&label=ci&logo=githubactions&logoColor=white&cacheSeconds=900)](https://github.com/neuraaak/PS7-Core/actions/workflows/02-tag-sync.yml?query=branch%3Amain)
+[![linter](https://img.shields.io/badge/linter-PSScriptAnalyzer-5391FE?style=flat&logoColor=white&cacheSeconds=900)](https://github.com/PowerShell/PSScriptAnalyzer)
+[![tests](https://img.shields.io/badge/tests-Pester-0A9EDC?style=flat&logoColor=white&cacheSeconds=900)](https://github.com/pester/Pester)
 
 _Reusable PowerShell 7+ module library: runtime guard and logging, console UI, hashing._
 
 Bibliothèque de modules PowerShell réutilisables, **PowerShell 7+ uniquement**.
 
 Le nom porte la contrainte : ce module suppose PS7, et rien d'autre —
-Spectre.Console est utilisé s'il est là, sans être requis. Un éventuel
-`PS5-Core` vivrait à côté sans conflit de nom ni de GUID.
+Spectre.Console est utilisé s'il est là, sans être requis. Son
+jumeau [PS5-Core](https://github.com/neuraaak/PS5-Core), pour Windows PowerShell
+5.1, vit à côté sans conflit de nom ni de GUID.
 
 ## Contenu
 
@@ -72,10 +76,44 @@ utilise `Write-Progress` en vue `Minimal`, validé sous forte charge
 d'impression ; le filet de `Write-Header` retombe sur `-` quand l'encodage de
 sortie n'est pas UTF-8.
 
+## Installation
+
+Depuis la [PowerShell Gallery](https://www.powershellgallery.com/packages/PS7-Core) :
+
+```powershell
+Install-Module -Name PS7-Core -Scope CurrentUser
+```
+
+Le module est alors sur `PSModulePath` : `Import-Module PS7-Core` suffit, et un
+script peut déclarer sa version minimale en tête, sans contrôle après l'import :
+
+```powershell
+#Requires -Modules @{ ModuleName = 'PS7-Core'; ModuleVersion = '1.4.1' }
+```
+
+### Sans accès à la PowerShell Gallery
+
+Chaque [release GitHub](https://github.com/neuraaak/PS7-Core/releases) porte le même package
+`PS7-Core.<version>.nupkg`, à partir de la 1.4.1. Le dossier où il est
+téléchargé sert de dépôt local (PowerShell 7.4+) :
+
+```powershell
+Register-PSResourceRepository -Name Local -Uri <dossier du .nupkg> -Trusted
+Install-PSResource -Name PS7-Core -Repository Local
+```
+
+### Depuis un clone
+
+Pour développer, ou suivre `main` : le projet consommateur porte son propre
+script d'installation — typiquement un clone hors dossier synchronisé, puis une
+jonction de répertoire vers `PS7-Core/`, posée à l'emplacement du script. C'est
+le cas décrit dans [Utilisation](#utilisation).
+
 ## Utilisation
 
-Le dossier **parent** de `PS7-Core/` va sur `PSModulePath`, puis un import
-unique — `NestedModules` charge les trois sous-modules :
+Après une installation depuis la PowerShell Gallery, `Import-Module PS7-Core`
+suffit. Depuis un clone, le dossier **parent** de `PS7-Core/` va d'abord sur
+`PSModulePath`. Dans les deux cas l'import est unique — `NestedModules` charge les trois sous-modules :
 
 ```powershell
 $env:PSModulePath += ";<dossier parent de PS7-Core>"
@@ -90,7 +128,7 @@ le motif recommandé.
 > les atteindre, passer par
 > `(Get-Module PS7-Core).NestedModules | Where-Object Name -eq 'PS7-Core.UI'`.
 
-Dans un script, épingler la version **après** l'import :
+Dans un script qui utilise un clone, épingler la version **après** l'import :
 
 ```powershell
 #Requires -Version 7.0
@@ -105,18 +143,11 @@ if ($ps7Core.Version -lt [version]'1.2.1') {
 }
 ```
 
-> **N'utilisez pas `#Requires -Modules` ici.** La directive est évaluée _avant_
+> **Avec un clone, n'utilisez pas `#Requires -Modules`.** La directive est évaluée _avant_
 > le corps du script, donc avant que celui-ci ait complété `PSModulePath` : avec
 > une liaison par jonction elle échoue systématiquement. Le contrôle de version
 > se fait donc après l'import, et **hors du `try`** — sinon une version
 > insuffisante serait rapportée comme un module introuvable.
-
-## Installation
-
-PS7-Core ne s'installe pas lui-même : le bootstrap ne peut pas vivre dans le
-dépôt qu'il doit cloner. **C'est au projet consommateur** de porter son script
-d'installation — typiquement un clone hors dossier synchronisé, puis une
-jonction de répertoire vers `PS7-Core/`, posée à l'emplacement du script.
 
 ## Fonctions exportées
 
@@ -191,30 +222,30 @@ non interactif fournit déjà `-DefaultValue` / `-Default`.
 
 ### Logging fichier
 
-Le logging est **opt-in** : tant que `Initialize-Logging` n'a pas ete
-appele, rien n'est ecrit et aucun fichier n'est cree.
+Le logging est **opt-in** : tant que `Initialize-Logging` n'a pas été
+appelé, rien n'est écrit et aucun fichier n'est créé.
 
 ```powershell
 Import-Module PS7-Core
 Initialize-Logging -Path "$env:LOCALAPPDATA\MonScript\run.log"
 
-Write-StatusMessage "Traitement demarre" -Type Info   # affiche ET logue
-Write-Log -Message "detail interne" -Level Debug      # logue seulement
+Write-StatusMessage "Traitement démarré" -Type Info   # affiche ET logue
+Write-Log -Message "détail interne" -Level Debug      # logue seulement
 ```
 
-| Fonction                                           | Role                                                     |
+| Fonction                                           | Rôle                                                     |
 | -------------------------------------------------- | -------------------------------------------------------- |
 | `Initialize-Logging -Path <f> [-MinimumLevel <n>]` | Active le log. Peut lever si le chemin est inutilisable. |
-| `Write-Log -Message <m> [-Level <n>]`              | Ecrit une ligne. Ne leve jamais.                         |
-| `Get-LogContext`                                   | Etat courant : `Enabled`, `Path`, `MinimumLevel`.        |
+| `Write-Log -Message <m> [-Level <n>]`              | Écrit une ligne. Ne lève jamais.                         |
+| `Get-LogContext`                                   | État courant : `Enabled`, `Path`, `MinimumLevel`.        |
 
-Niveaux : `Debug` < `Info` (defaut) < `Warning` < `Error`.
+Niveaux : `Debug` < `Info` (défaut) < `Warning` < `Error`.
 
 `Write-StatusMessage` et `Write-Header` alimentent le log automatiquement.
 `Write-ProgressBar` non : la progression noierait la trace.
 
-Il n'y a **pas de rotation** : pour un fichier par execution, mettre un
-horodatage dans le `-Path`. Un echec d'ecriture desactive le log et emet un
+Il n'y a **pas de rotation** : pour un fichier par exécution, mettre un
+horodatage dans le `-Path`. Un échec d'écriture désactive le log et émet un
 avertissement, sans interrompre le script.
 
 ### PS7-Core.Crypto
@@ -226,6 +257,14 @@ avertissement, sans interrompre le script.
 | `Test-FileIntegrity`   | Compare un fichier à un hash attendu    |
 
 ## Tests
+
+Les contrôles de la CI, en une commande :
+
+```powershell
+pwsh -NoProfile -File scripts/Invoke-Check.ps1
+```
+
+La suite complète, plus large, se lance à part :
 
 ```powershell
 pwsh -NoProfile -File tests/Test-PS7Core.ps1
@@ -285,27 +324,31 @@ manifeste racine.
 
 ## Publication
 
-Les versions sont publiées en **releases GitHub** (pas de PowerShell Gallery) :
-
-1. Changer la version des quatre manifestes d'un coup :
+1. Monter la version des quatre manifestes en une commande :
 
    ```powershell
    pwsh -NoProfile -File scripts/Update-Version.ps1 -Version 1.5.0
    ```
 
-   Le script refuse tout ce qui n'est pas `X.Y.Z` et accepte `-WhatIf`. La CI
-   échoue si les manifestes ne portent pas le même `ModuleVersion`.
-2. Mettre à jour `CHANGELOG.md`, puis fusionner sur `main`.
-3. Le workflow `02-tag-sync` repasse la CI, puis, si le tag `vX.Y.Z` n'existe
-   pas encore, le crée et publie la release avec des notes générées par
-   [git-cliff](https://git-cliff.org/) (`cliff.toml`) à partir des commits
-   Conventional Commits. Une fusion sans changement de version ne publie rien.
+2. Décrire la version dans `CHANGELOG.md` et dans `ReleaseNotes` du manifeste
+   racine (affiché par la PowerShell Gallery). La CI refuse un oubli.
+3. Fusionner sur `main`. Si le tag `vX.Y.Z` n'existe pas encore, `02-tag-sync`
+   le crée avec la release GitHub, puis `03-publish` publie le module sur la
+   PowerShell Gallery et joint le `.nupkg` à la release. Une fusion sans
+   changement de version ne publie rien.
+
+Une version publiée ne peut pas être remplacée. Détails et reprise sur échec :
+[.github/workflows/README.md](.github/workflows/README.md).
 
 ## Ajouter une fonction
 
 Mettre à jour `FunctionsToExport` du `.psd1` **du sous-module et de la
 racine** — sinon la fonction n'est pas visible à l'import.
 
+## Contribuer
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
-MIT
+[MIT](LICENSE)
