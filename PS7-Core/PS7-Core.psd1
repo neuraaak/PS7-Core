@@ -85,24 +85,24 @@
             # carry none: one version, one changelog.
             ReleaseNotes = @'
 1.4.1
-- Premiere version publiee sur la PowerShell Gallery. Aucun changement de code.
+- First version published on the PowerShell Gallery. No code change.
 
 1.4.0
-- PS7-Core.UI : Read-Confirmation, Read-TextInput et Start-Spinner.
-- PS7-Core.UI : le markup Spectre est echappe dans la barre de progression.
-- PS7-Core.Runtime : la journalisation n'herite plus d'un -WhatIf de l'appelant.
-- PS7-Core.Crypto : PowerShellVersion corrige de 5.1 en 7.0.
+- PS7-Core.UI: Read-Confirmation, Read-TextInput and Start-Spinner.
+- PS7-Core.UI: Spectre markup is escaped in the progress bar.
+- PS7-Core.Runtime: logging no longer inherits a -WhatIf from the caller.
+- PS7-Core.Crypto: PowerShellVersion corrected from 5.1 to 7.0.
 
 1.3.0
-- PS7-Core.Runtime : logging fichier opt-in (Initialize-Logging, Write-Log,
-  Get-LogContext). Aucune dependance ajoutee, rien n'est ecrit sans appel
-  explicite a Initialize-Logging.
-- PS7-Core.UI : Write-StatusMessage et Write-Header alimentent le log quand
-  il est actif. Write-ProgressBar volontairement exclu.
+- PS7-Core.Runtime: opt-in file logging (Initialize-Logging, Write-Log,
+  Get-LogContext). No dependency added, nothing is written without an explicit
+  call to Initialize-Logging.
+- PS7-Core.UI: Write-StatusMessage and Write-Header feed the log when it is
+  active. Write-ProgressBar is deliberately excluded.
 
 v1.2.1
 - PS7-Core.Crypto: Get-FileHashExtended now resolves paths literally; a name
-  containing brackets ('copie[1].txt') was reported as not found.
+  containing brackets ('copy[1].txt') was reported as not found.
 - PS7-Core.Crypto: covered by the test suite, previously untested.
 - PS7-Core.UI: $UIContext is no longer declared as an exported variable - the
   export never crossed the nested-module boundary. Use Get-UIContext.

@@ -1,34 +1,34 @@
 ﻿<#
 .SYNOPSIS
-    Tests automatisés pour PS7-Core.Runtime, PS7-Core.UI et PS7-Core.Crypto.
+    Automated tests for PS7-Core.Runtime, PS7-Core.UI and PS7-Core.Crypto.
 
 .DESCRIPTION
-    Vérifie le bon fonctionnement de :
-      1. Assert-PowerShell7 — no-op sous PS7+, erreur sous une version inférieure.
+    Checks that the following work correctly:
+      1. Assert-PowerShell7 — no-op under PS7+, error under a lower version.
       2. Initialize-EnhancedUI / Write-StatusMessage / Write-Header /
-         Write-ProgressBar — provider Spectre.Console, sortie colorée.
-      3. Get-FileHashExtended / Get-StringHash / Test-FileIntegrity — comparés à
-         des vecteurs de référence publics, pas à une seconde exécution du code.
+         Write-ProgressBar — Spectre.Console provider, colored output.
+      3. Get-FileHashExtended / Get-StringHash / Test-FileIntegrity — compared
+         with public reference vectors, not with a second run of the code.
 
-    PwshSpectreConsole est requis et n'est plus auto-installé par les scripts ;
-    -AutoInstallSpectre installe le module pour le test si absent.
+    PwshSpectreConsole is required and no longer auto-installed by the scripts;
+    -AutoInstallSpectre installs the module for the test if it is missing.
 
 .PARAMETER AutoInstallSpectre
-    Installe PwshSpectreConsole si absent, avant de lancer les tests UI.
+    Installs PwshSpectreConsole if missing, before running the UI tests.
 
 .PARAMETER OnlyRuntime
-    N'exécute que les tests PS7-Core.Runtime.
+    Runs only the PS7-Core.Runtime tests.
 
 .PARAMETER OnlyUI
-    N'exécute que les tests PS7-Core.UI.
+    Runs only the PS7-Core.UI tests.
 
 .EXAMPLE
     .\Test-PS7-Core.ps1
-    Lance tous les tests.
+    Runs all the tests.
 
 .EXAMPLE
     .\Test-PS7-Core.ps1 -OnlyRuntime
-    Tests du garde PS7 seulement.
+    Tests of the PS7 guard only.
 #>
 
 #Requires -Version 7.0
@@ -39,8 +39,8 @@ param (
     [switch]$OnlyRuntime,
     [switch]$OnlyUI,
 
-    # Backend UI a tester. 'Native' force le backend sans dependance meme sur une
-    # machine qui a Spectre : c'est ainsi que le chemin natif est couvert.
+    # UI backend to test. 'Native' forces the dependency-free backend even on a
+    # machine that has Spectre: this is how the native path is covered.
     [ValidateSet('Auto', 'Spectre', 'Native')]
     [string]$Backend = 'Auto'
 )
@@ -93,9 +93,9 @@ function Test-Case {
 
 function Test-Rejects {
     <#
-        Vrai quand l'appel leve POUR UNE RAISON METIER. Un simple try/catch ne
-        suffit pas : une commande absente leve elle aussi, ce qui ferait passer
-        au vert un test ecrit avant la fonction — sans rien prouver.
+        True when the call throws FOR A BUSINESS REASON. A plain try/catch is not
+        enough: a missing command throws too, which would turn a test written
+        before the function green - without proving anything.
     #>
     param([Parameter(Mandatory)][scriptblock]$Body)
 
@@ -218,7 +218,7 @@ if (-not $OnlyUI) {
         $p = Join-Path $sub 'ok-then-broken.log'
         Initialize-Logging -Path $p
         Write-Log -Message 'first'
-        # Le repertoire parent disparait : l'ecriture suivante ne peut pas aboutir.
+        # The parent directory disappears: the next write cannot succeed.
         Remove-Item -Path $sub -Recurse -Force
         try {
             Write-Log -Message 'boom' -WarningAction SilentlyContinue
@@ -301,7 +301,7 @@ if (-not $OnlyRuntime) {
 
     $spectreAvailable = [bool](Get-Module -ListAvailable -Name PwshSpectreConsole)
 
-    # Backend effectivement teste dans cette passe.
+    # Backend actually tested in this run.
     $script:TargetBackend = switch ($Backend) {
         'Native' { 'Native' }
         'Spectre' { 'Spectre' }
@@ -309,7 +309,7 @@ if (-not $OnlyRuntime) {
     }
     $script:IsSpectreRun = ($script:TargetBackend -eq 'Spectre')
 
-    Write-Host "  Backend teste : $($script:TargetBackend)" -ForegroundColor DarkGray
+    Write-Host "  Backend under test: $($script:TargetBackend)" -ForegroundColor DarkGray
 
     if ($script:IsSpectreRun -and -not $spectreAvailable) {
         Write-Host "  PwshSpectreConsole not installed — UI tests skipped. Run with -AutoInstallSpectre, or -Backend Native." -ForegroundColor Yellow
@@ -324,12 +324,12 @@ if (-not $OnlyRuntime) {
             if ($spectreAvailable) { return 'SKIP' }
             try {
                 Initialize-EnhancedUI -Backend Spectre | Out-Null
-                return "aucune erreur levee"
+                return "no error thrown"
             }
             catch { return $true }
         }
 
-        Test-Case "le backend natif reste selectionnable meme avec Spectre installe" {
+        Test-Case "the native backend stays selectable even with Spectre installed" {
             $ctx = Initialize-EnhancedUI -Backend Native
             $ok = ($ctx.Backend -eq 'Native') -and ($ctx.UseSpectreConsole -eq $false)
             $null = Initialize-EnhancedUI -Backend $script:TargetBackend
@@ -401,30 +401,30 @@ if (-not $OnlyRuntime) {
 
         Test-Case "Write-ProgressBar stores a markup-safe task description" {
             if (-not $script:IsSpectreRun) { return 'SKIP' }
-            # Spectre lit le libelle d'une tache comme du markup : non echappe, un
-            # "[1/3]" y designe un style introuvable et lever l'exception ARRETE le
-            # processus. On ne peut pas declencher le rendu ici (sortie redirigee,
-            # Spectre ne peint rien), donc on verifie l'invariant en amont : ce qui
-            # est STOCKE dans Description doit passer le parseur de markup.
+            # Spectre reads a task label as markup: unescaped, a "[1/3]" there
+            # names a style that does not exist, and raising the exception STOPS
+            # the process. Rendering cannot be triggered here (redirected output,
+            # Spectre paints nothing), so the invariant is checked upstream: what
+            # is STORED in Description must pass the markup parser.
             $uiModule = (Get-Module PS7-Core).NestedModules | Where-Object Name -eq "PS7-Core.UI"
-            $raw = '[1/3] etape'
+            $raw = '[1/3] step'
             $script:storedDescription = $null
             $script:sawRawKey = $false
             Start-ProgressScope -ScriptBlock {
-                Write-ProgressBar -Activity $raw -Current 1 -Total 3 -Status '[a] projet'
-                # La cle du dictionnaire doit rester l'Activity BRUTE : seul ce qui
-                # part vers Spectre est echappe.
-                # Litteral inline : $using: n'est pas valide avec `& $module {}`.
-                $script:sawRawKey = & $uiModule { $script:ProgressTasks.ContainsKey('[1/3] etape') }
-                $script:storedDescription = & $uiModule { $script:ProgressTasks['[1/3] etape'].Description }
+                Write-ProgressBar -Activity $raw -Current 1 -Total 3 -Status '[a] project'
+                # The dictionary key must stay the RAW Activity: only what goes to
+                # Spectre is escaped.
+                # Inline literal: $using: is not valid with `& $module {}`.
+                $script:sawRawKey = & $uiModule { $script:ProgressTasks.ContainsKey('[1/3] step') }
+                $script:storedDescription = & $uiModule { $script:ProgressTasks['[1/3] step'].Description }
                 Write-ProgressBar -Activity $raw -Completed
             } | Out-Null
 
             if (-not $script:sawRawKey) { return $false }
             if ([string]::IsNullOrEmpty($script:storedDescription)) { return $false }
 
-            # Garde-fou : le libelle brut DOIT faire lever le parseur, sinon ce test
-            # ne prouve rien.
+            # Safeguard: the raw label MUST make the parser throw, otherwise this
+            # test proves nothing.
             $rawThrows = $false
             try { $null = [Spectre.Console.Markup]::new($raw) }
             catch { $rawThrows = $true }
@@ -493,39 +493,39 @@ if (-not $OnlyRuntime) {
             return ($line -match 'outside-scope')
         }
 
-        Test-Case "backend natif : Write-StatusMessage produit une sortie prefixee" {
+        Test-Case "native backend: Write-StatusMessage produces prefixed output" {
             if ($script:IsSpectreRun) { return 'SKIP' }
             $out = (Write-StatusMessage 'native-success' -Type Success 6>&1 | Out-String)
             return ($out -match 'OK:') -and ($out -match 'native-success')
         }
 
-        Test-Case "backend natif : chaque type de message est rendu" {
+        Test-Case "native backend: every message type is rendered" {
             if ($script:IsSpectreRun) { return 'SKIP' }
             foreach ($t in @('Info', 'Success', 'Warning', 'Error', 'Skipped', 'Debug')) {
                 $out = (Write-StatusMessage "type-$t" -Type $t 6>&1 | Out-String)
-                if ($out -notmatch "type-$t") { return "type $t sans sortie" }
+                if ($out -notmatch "type-$t") { return "type $t without output" }
             }
             return $true
         }
 
-        Test-Case "backend natif : Write-Header trace une regle avec le titre" {
+        Test-Case "native backend: Write-Header draws a rule with the title" {
             if ($script:IsSpectreRun) { return 'SKIP' }
-            $out = (Write-Header 'Titre natif' 6>&1 | Out-String)
-            # Le filet est U+2500 en UTF-8, '-' sinon : le test suit la meme regle
-            # que Get-RuleCharNative plutot que de supposer un encodage.
+            $out = (Write-Header 'Native title' 6>&1 | Out-String)
+            # The rule is U+2500 in UTF-8, '-' otherwise: the test follows the same
+            # logic as Get-RuleCharNative rather than assuming an encoding.
             $rule = if (-not [Console]::IsOutputRedirected -and [Console]::OutputEncoding.CodePage -eq 65001) { [char]0x2500 } else { '-' }
-            return ($out -match 'Titre natif') -and ($out.Contains([string]$rule))
+            return ($out -match 'Native title') -and ($out.Contains([string]$rule))
         }
 
-        Test-Case "backend natif : Start-ProgressScope execute le scriptblock" {
+        Test-Case "native backend: Start-ProgressScope runs the scriptblock" {
             if ($script:IsSpectreRun) { return 'SKIP' }
             $marker = [System.Collections.Generic.List[object]]::new()
             Start-ProgressScope -ScriptBlock {
-                Write-ProgressBar -Activity 'natif' -Current 1 -Total 2
-                $marker.Add('execute')
-                Write-ProgressBar -Activity 'natif' -Completed
+                Write-ProgressBar -Activity 'native' -Current 1 -Total 2
+                $marker.Add('executed')
+                Write-ProgressBar -Activity 'native' -Completed
             }
-            return ($marker.Count -eq 1 -and $marker[0] -eq 'execute')
+            return ($marker.Count -eq 1 -and $marker[0] -eq 'executed')
         }
 
         Test-Case "Write-Summary does not throw" {
@@ -598,9 +598,9 @@ if (-not $OnlyRuntime) {
 if (-not $OnlyRuntime) {
     Write-TestHeader "PS7-Core.UI — Read-Confirmation"
 
-    # Toutes ces assertions reposent sur [Console]::IsInputRedirected : dans cet
-    # hote de test stdin EST redirige, donc la garde non-interactive tranche et
-    # aucune invite ne bloque la passe.
+    # All these assertions rely on [Console]::IsInputRedirected: in this test host
+    # stdin IS redirected, so the non-interactive guard decides and no prompt
+    # blocks the run.
 
     Test-Case "redirected input returns the false default" {
         return ((Read-Confirmation -Message 'Proceed?') -eq $false)
@@ -669,8 +669,8 @@ if (-not $OnlyRuntime) {
     }
 
     Test-Case "calling it inside Start-ProgressScope is refused" {
-        # Spectre ne sait pas empiler un Status dans un Progress : le refus est
-        # explicite plutot que de dependre du backend actif.
+        # Spectre cannot stack a Status in a Progress: the refusal is explicit
+        # rather than dependent on the active backend.
         return Test-Rejects {
             Start-ProgressScope -ScriptBlock {
                 Start-Spinner -Message 'inner' -ScriptBlock { }
@@ -679,8 +679,8 @@ if (-not $OnlyRuntime) {
     }
 
     Test-Case "calling Start-ProgressScope inside it is refused" {
-        # Le miroir du refus precedent : Spectre ne sait pas davantage empiler un
-        # Progress dans un Status, l'interdit doit donc valoir dans les 2 sens.
+        # The mirror of the previous refusal: Spectre cannot stack a Progress in a
+        # Status either, so the ban must apply both ways.
         return Test-Rejects {
             Start-Spinner -Message 'outer' -ScriptBlock {
                 Start-ProgressScope -ScriptBlock { }
@@ -693,8 +693,8 @@ if (-not $OnlyRuntime) {
     }
 
     Test-Case "state is cleaned up after a failing scriptblock" {
-        # Sans nettoyage en finally, le drapeau d'imbrication resterait arme et
-        # ce second appel echouerait par "nesting refused".
+        # Without cleanup in finally, the nesting flag would stay set and this
+        # second call would fail with "nesting refused".
         try { Start-Spinner -Message 'Working' -ScriptBlock { throw 'boom' } } catch { }
         return ((Start-Spinner -Message 'Working' -ScriptBlock { 'ok' }) -eq 'ok')
     }
@@ -707,24 +707,24 @@ if (-not $OnlyRuntime) {
 ################################################################################
 
 if (-not $OnlyRuntime -and -not $OnlyUI) {
-    Write-TestHeader "PS7-Core.Crypto - hachage de fichiers et de chaines"
+    Write-TestHeader "PS7-Core.Crypto - file and string hashing"
 
-    # Vecteurs de reference publics : le hachage est un contrat exact, on compare
-    # a des constantes connues plutot qu'a une seconde execution du meme code.
+    # Public reference vectors: hashing is an exact contract, so compare with known
+    # constants rather than with a second run of the same code.
     $abcSha256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
     $abcMd5 = '900150983cd24fb0d6963f7d28e17f72'
 
     $cryptoDir = Join-Path $tempDir 'crypto'
     New-Item -ItemType Directory -Path $cryptoDir -Force | Out-Null
 
-    # -Encoding Byte n'existe plus en PS7 : on ecrit les octets directement pour
-    # ne pas laisser Set-Content ajouter une fin de ligne au vecteur.
+    # -Encoding Byte no longer exists in PS7: write the bytes directly so that
+    # Set-Content does not add a line ending to the vector.
     $abcFile = Join-Path $cryptoDir 'abc.txt'
     [System.IO.File]::WriteAllBytes($abcFile, [System.Text.Encoding]::ASCII.GetBytes('abc'))
 
-    # Nom canonique d'un doublon telecharge, et motif joker pour -Path : c'est le
-    # cas qui distingue Test-Path -Path de -LiteralPath.
-    $bracketFile = Join-Path $cryptoDir 'copie[1].txt'
+    # Typical name of a duplicate download, and a wildcard pattern for -Path: this
+    # is the case that separates Test-Path -Path from -LiteralPath.
+    $bracketFile = Join-Path $cryptoDir 'copy[1].txt'
     [System.IO.File]::WriteAllBytes($bracketFile, [System.Text.Encoding]::ASCII.GetBytes('abc'))
 
     Test-Case "Get-StringHash SHA256 matches the reference vector" {
@@ -739,8 +739,8 @@ if (-not $OnlyRuntime -and -not $OnlyUI) {
     }
 
     Test-Case "Get-StringHash is encoding-sensitive" {
-        # Un meme texte hache differemment en UTF8 et en Unicode : verifie que le
-        # parametre est reellement pris en compte, pas ignore silencieusement.
+        # The same text hashes differently in UTF8 and in Unicode: checks that the
+        # parameter is really taken into account, not silently ignored.
         return ((Get-StringHash -String 'abc' -Encoding Unicode) -ne $abcSha256)
     }
 
@@ -753,7 +753,7 @@ if (-not $OnlyRuntime -and -not $OnlyUI) {
     }
 
     Test-Case "Get-FileHashExtended errors on a missing file" {
-        $result = Get-FileHashExtended -Path (Join-Path $cryptoDir 'absent.txt') -ErrorAction SilentlyContinue
+        $result = Get-FileHashExtended -Path (Join-Path $cryptoDir 'missing.txt') -ErrorAction SilentlyContinue
         return ($null -eq $result)
     }
 
@@ -779,7 +779,7 @@ if (-not $OnlyRuntime -and -not $OnlyUI) {
     }
 
     Test-Case "Test-FileIntegrity returns false on a missing file" {
-        $missing = Join-Path $cryptoDir 'absent.txt'
+        $missing = Join-Path $cryptoDir 'missing.txt'
         return (-not (Test-FileIntegrity -Path $missing -ExpectedHash $abcSha256 -ErrorAction SilentlyContinue))
     }
 }

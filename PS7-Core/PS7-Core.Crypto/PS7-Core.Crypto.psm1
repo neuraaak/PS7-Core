@@ -67,10 +67,10 @@ function Get-FileHashExtended {
         $fileStream = $null
 
         try {
-            # -LiteralPath, pas -Path : ce dernier traite les crochets comme un
-            # motif joker, donc un nom parfaitement valide comme 'copie[1].txt'
-            # — la forme canonique d'un doublon telecharge — serait rapporte
-            # introuvable. Le reste de la fonction est deja litteral (OpenRead).
+            # -LiteralPath, not -Path: the latter treats brackets as a wildcard
+            # pattern, so a perfectly valid name such as 'copy[1].txt' - the
+            # typical name of a duplicate download - would be reported as not
+            # found. The rest of the function is already literal (OpenRead).
             if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
                 Write-Error "File not found: $Path"
                 return $null

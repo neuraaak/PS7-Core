@@ -1,24 +1,24 @@
-# Normalisation par defaut : git decide, stockage en LF.
+# Default normalization: git decides, stored as LF.
 * text=auto
 
-# Sources PowerShell : CRLF garanti dans l'arbre de travail, quelle que soit la
-# configuration core.autocrlf du poste qui clone. PowerShell 7 lit du LF sans
-# aucun probleme — l'epinglage sert la COHERENCE du depot, pas le moteur : sans
-# lui, l'arbre de travail derive fichier par fichier au gre des outils qui les
-# editent, et on se retrouve avec des fichiers mixtes.
+# PowerShell sources: CRLF guaranteed in the working tree, whatever the
+# core.autocrlf setting of the machine that clones. PowerShell 7 reads LF without
+# any problem - pinning serves the CONSISTENCY of the repository, not the engine:
+# without it, the working tree drifts file by file depending on the tools that
+# edit them, and mixed files appear.
 *.ps1  text eol=crlf
 *.psm1 text eol=crlf
 *.psd1 text eol=crlf
 
-# Encodage : UTF-8 AVEC BOM pour tous les .ps1/.psm1/.psd1, comme PS5-Core.
-# PowerShell 7 n'en a pas besoin, mais une seule regle pour les deux depots evite
-# qu'un fichier copie de l'un a l'autre change de lecture sous Windows
-# PowerShell 5.1. Verifie par la CI et par .editorconfig (charset).
+# Encoding: UTF-8 WITH BOM for every .ps1/.psm1/.psd1, like PS5-Core.
+# PowerShell 7 does not need it, but a single rule for both repositories keeps a
+# file copied from one to the other from being read differently under Windows
+# PowerShell 5.1. Checked by CI and by .editorconfig (charset).
 
-# Documentation : LF, c'est ce qu'attendent les rendus web.
+# Documentation: LF, which is what web renderers expect.
 *.md text eol=lf
 
-# Fichiers a ne jamais convertir.
+# Files that must never be converted.
 *.png binary
 *.jpg binary
 *.ico binary

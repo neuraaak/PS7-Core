@@ -1,34 +1,34 @@
 ﻿<#
 .SYNOPSIS
-    Controle du backend UI Spectre : robustesse + rendu visuel.
+    Check of the Spectre UI backend: robustness + visual rendering.
 
 .DESCRIPTION
-    Deux volets, definis dans UiBackendChecks.ps1 (partage avec l'autre
-    lanceur, pour que les deux backends soient mesures exactement pareil) :
+    Two parts, defined in UiBackendChecks.ps1 (shared with the other launcher, so
+    that both backends are measured in exactly the same way):
 
-      - Robustesse : assertions automatiques sur les arguments invalides, les
-        valeurs limites, les mauvais types, l'injection de markup et la parite
-        de comportement entre backends. Sortie 1 si un cas echoue.
-      - Rendu : sortie a inspecter a l'oeil. Un shell redirige ne rend ni
-        Write-Progress ni Spectre, donc ce volet n'a de sens que dans un VRAI
+      - Robustness: automatic assertions on invalid arguments, boundary values,
+        wrong types, markup injection and behavior parity between backends. Exit
+        code 1 if a case fails.
+      - Rendering: output to inspect by eye. A redirected shell renders neither
+        Write-Progress nor Spectre, so this part only makes sense in a REAL
         terminal.
 
-    Necessite PwshSpectreConsole. Si le module est absent, le script le signale
-    et sort en 0 : c'est un hote sans Spectre, pas un echec.
+    Requires PwshSpectreConsole. If the module is missing, the script says so and
+    exits with 0: that is a host without Spectre, not a failure.
 
 .PARAMETER SkipVisual
-    N'execute que les assertions. Utilisable depuis un shell redirige ou en CI.
+    Runs only the assertions. Usable from a redirected shell or in CI.
 
 .PARAMETER OnlyVisual
-    N'execute que la demonstration visuelle.
+    Runs only the visual demonstration.
 
 .EXAMPLE
     .\Show-UiBackend.Spectre.ps1
-    Assertions puis rendu.
+    Assertions, then rendering.
 
 .EXAMPLE
     .\Show-UiBackend.Spectre.ps1 -SkipVisual
-    Assertions seules, exploitable sans terminal.
+    Assertions only, usable without a terminal.
 #>
 
 #Requires -Version 7.0
@@ -38,8 +38,8 @@ param (
     [switch]$SkipVisual,
     [switch]$OnlyVisual,
 
-    # Valeurs extremes (message de 4000 caracteres, titre de 400) : couvrantes
-    # mais bruyantes, le backend Spectre ne pouvant pas etre reduit au silence.
+    # Extreme values (4000-character message, 400-character title): thorough but
+    # noisy, since the Spectre backend cannot be silenced.
     [switch]$Thorough
 )
 

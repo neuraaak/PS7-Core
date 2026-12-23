@@ -5,18 +5,18 @@
 .DESCRIPTION
     Console output with two interchangeable backends:
 
-      Spectre  PwshSpectreConsole - rendu riche, progression live.
-      Native   PowerShell 7 pur, aucune dependance externe.
+      Spectre  PwshSpectreConsole - rich rendering, live progress.
+      Native   Pure PowerShell 7, no external dependency.
 
-    Le backend est resolu UNE FOIS par Initialize-EnhancedUI, jamais par appel :
-    le choix depend de l'environnement, pas du site d'appel. Les fonctions
-    publiques n'exposent donc aucun parametre de backend, et le code appelant
-    est identique dans les deux modes.
+    The backend is resolved ONCE by Initialize-EnhancedUI, never per call: the
+    choice depends on the environment, not on the call site. The public
+    functions therefore expose no backend parameter, and the calling code is
+    identical in both modes.
 
-    Les deux implementations sont dot-sourcees au chargement, TOUJOURS : definir
-    les fonctions Spectre ne coute rien sans la lib installee, et cela permet de
-    forcer le backend natif depuis une machine ou Spectre est present - sans
-    quoi le chemin natif ne serait testable nulle part.
+    Both implementations are ALWAYS dot-sourced at load time: defining the
+    Spectre functions costs nothing without the library installed, and it allows
+    forcing the native backend from a machine that has Spectre - otherwise the
+    native path could not be tested anywhere.
 
 .NOTES
     Author:  Neuraaak
@@ -32,16 +32,16 @@ $script:UIContext = @{
     Initialized       = $false
 }
 
-# Resolution du logger de PS7-Core.Runtime, faite UNE SEULE FOIS. L'appel
-# traverse la frontiere de sous-module imbrique : c'est un chemin que le projet
-# n'empruntait pas avant le logging, et une sonde de test le couvre.
-# Le drapeau separe evite de re-sonder a chaque appel quand la fonction est
-# absente (import direct de PS7-Core.UI, hors du meta-module).
+# Resolution of the PS7-Core.Runtime logger, done ONCE. The call crosses the
+# nested-module boundary: the project did not use that path before logging was
+# added, and a test probe covers it.
+# The separate flag avoids probing again on every call when the function is
+# missing (direct import of PS7-Core.UI, outside the meta-module).
 $script:LogWriterProbed = $false
 $script:LogWriter = $null
 
-# Correspondance Type d'affichage -> niveau de log. Success et Skipped sont de
-# l'information : ils ne meritent pas un niveau a eux.
+# Display type -> log level mapping. Success and Skipped are information: they do
+# not deserve a level of their own.
 $script:LogLevelForType = @{
     Info    = 'Info'
     Success = 'Info'
@@ -63,8 +63,8 @@ function Write-TeeLog {
     }
     if ($null -eq $script:LogWriter) { return }
 
-    # Write-Log ne leve jamais, mais l'affichage passe avant la trace : si cette
-    # garantie changeait un jour, le tee ne doit toujours rien casser.
+    # Write-Log never throws, but display comes before the trace: should that
+    # guarantee ever change, the tee must still not break anything.
     try { & $script:LogWriter -Message $Message -Level $Level } catch { }
 }
 
@@ -271,8 +271,8 @@ function Start-ProgressScope {
         throw "Start-ProgressScope does not support nesting."
     }
 
-    # Miroir du refus pose par Start-Spinner : Spectre ne sait pas davantage
-    # empiler un Progress dans un Status, l'interdit vaut donc dans les 2 sens.
+    # Mirror of the refusal in Start-Spinner: Spectre cannot stack a Progress in a
+    # Status either, so the ban applies both ways.
     if ($script:InSpinner) {
         throw "Start-ProgressScope cannot run inside Start-Spinner."
     }
@@ -309,10 +309,10 @@ function Start-ProgressScope {
 function Write-StatusMessage {
     [CmdletBinding()]
     param (
-        # AllowNull + AllowEmptyString : sans eux, passer $null a un parametre
-        # Mandatory ne leve PAS, PowerShell ouvre une invite interactive et le
-        # script se fige indefiniment. Pour une fonction d'affichage, un blocage
-        # est le pire resultat possible : on accepte, et on imprime une ligne vide.
+        # AllowNull + AllowEmptyString: without them, passing $null to a Mandatory
+        # parameter does NOT throw, PowerShell opens an interactive prompt and the
+        # script hangs forever. For a display function, blocking is the worst
+        # possible outcome: accept the value, and print an empty line.
         [Parameter(Mandatory = $true, Position = 0)]
         [AllowNull()]
         [AllowEmptyString()]
@@ -849,9 +849,9 @@ function Start-Spinner {
         throw "Start-Spinner does not support nesting."
     }
 
-    # Spectre ne sait pas empiler un Status dans un Progress. Le refus est
-    # explicite et vaut pour les deux backends : sinon le contrat dependrait du
-    # backend actif, et un script valide en natif casserait sous Spectre.
+    # Spectre cannot stack a Status in a Progress. The refusal is explicit and
+    # applies to both backends: otherwise the contract would depend on the active
+    # backend, and a script validated in native mode would break under Spectre.
     if ($script:InProgressScope) {
         throw "Start-Spinner cannot run inside Start-ProgressScope."
     }

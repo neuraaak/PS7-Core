@@ -1,110 +1,111 @@
-# Journal des modifications
+# Changelog
 
-Toutes les modifications notables de ce projet sont consignées ici.
+All notable changes to this project are documented here.
 
-Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le
-projet adhère au [versionnage sémantique](https://semver.org/lang/fr/).
-Les dates des versions antérieures à 1.4.0 sont reconstituées depuis
-l'historique git (aucun tag n'a été posé).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+the project adheres to [Semantic Versioning](https://semver.org/).
+Dates of versions earlier than 1.4.0 are reconstructed from the git history (no
+tag was created).
 
-## [Non publié]
+## [Unreleased]
+
+### Changed
+
+- All the text of the repository is now in English: documentation, comments,
+  release notes, script messages and test names. No change in behavior.
 
 ## [1.4.1] - 2026-12-23
 
-Aucun changement de code dans le module.
+No code change in the module.
 
-### Ajouté
+### Added
 
-- Publication sur la PowerShell Gallery (`03-publish`), avec le `.nupkg` joint
-  à la release GitHub. Le package contient la licence MIT.
-- `scripts/Invoke-Check.ps1` : mêmes contrôles en local, en CI et avant
-  publication. Il vérifie aussi que `CHANGELOG.md` et `ReleaseNotes` décrivent
-  la version courante.
-- `scripts/Build-Package.ps1` : construit le package, l'installe depuis un dépôt
-  jetable et contrôle ses exports. Lancé sur chaque pull request.
-- `CONTRIBUTING.md`, `AGENTS.md`, documentation des workflows, hooks pre-commit
-  et configuration markdownlint.
+- Publishing to the PowerShell Gallery (`03-publish`), with the `.nupkg`
+  attached to the GitHub release. The package contains the MIT license.
+- `scripts/Invoke-Check.ps1`: same checks locally, in CI and before publishing.
+  It also checks that `CHANGELOG.md` and `ReleaseNotes` describe the current
+  version.
+- `scripts/Build-Package.ps1`: builds the package, installs it from a throwaway
+  repository and checks its exports. Run on every pull request.
+- `CONTRIBUTING.md`, `AGENTS.md`, workflow documentation, pre-commit hooks and
+  markdownlint configuration.
 
-### Modifié
+### Changed
 
-- README : installation depuis la PowerShell Gallery, badges alignés sur les
-  autres bibliothèques.
+- README: installation from the PowerShell Gallery, badges aligned with the
+  other libraries.
 
-### Corrigé
+### Fixed
 
-- Manifeste racine : `ReleaseNotes` s'arrêtait à la version 1.3.0.
-- Tests : la version attendue était codée en dur, donc toute montée de version
-  faisait échouer la CI.
+- Root manifest: `ReleaseNotes` stopped at version 1.3.0.
+- Tests: the expected version was hardcoded, so any version bump made CI fail.
 
 ## [1.4.0] - 2026-12-06
 
-### Ajouté
+### Added
 
-- `PS7-Core.UI` : `Read-Confirmation`, `Read-TextInput` et `Start-Spinner`.
-- Suite Pester 5 non interactive `tests/PS7-Core.Tests.ps1` (manifestes,
-  exports, vecteurs de hachage, backend Native). Ne requiert pas
-  PwshSpectreConsole ; les scripts de test existants sont conservés.
-- Intégration continue GitHub Actions (Ubuntu et Windows) : vérification du
-  BOM, PSScriptAnalyzer (échec sur la sévérité `Error` uniquement), Pester.
-- Dependabot pour les actions GitHub.
-- Publication versionnée : le workflow `02-tag-sync` crée le tag `vX.Y.Z` et
-  la release GitHub (notes git-cliff) à chaque nouvelle version fusionnée sur
-  `main` ; `scripts/Update-Version.ps1` aligne les quatre manifestes et la CI
-  vérifie qu'ils portent le même `ModuleVersion`.
-- `.editorconfig`, `CHANGELOG.md`, `SECURITY.md`, badges du README.
+- `PS7-Core.UI`: `Read-Confirmation`, `Read-TextInput` and `Start-Spinner`.
+- Non-interactive Pester 5 suite `tests/PS7-Core.Tests.ps1` (manifests, exports,
+  hash vectors, Native backend). Does not require PwshSpectreConsole; the
+  existing test scripts are kept.
+- GitHub Actions continuous integration (Ubuntu and Windows): BOM check,
+  PSScriptAnalyzer (fails on `Error` severity only), Pester.
+- Dependabot for GitHub Actions.
+- Versioned publishing: the `02-tag-sync` workflow creates the `vX.Y.Z` tag and
+  the GitHub release (git-cliff notes) for each new version merged into `main`;
+  `scripts/Update-Version.ps1` aligns the four manifests and CI checks that they
+  carry the same `ModuleVersion`.
+- `.editorconfig`, `CHANGELOG.md`, `SECURITY.md`, README badges.
 
-### Modifié
+### Changed
 
-- Manifestes : `CompatiblePSEditions = @('Core')`, `LicenseUri` et
-  `ProjectUri` renseignés.
-- Encodage : UTF-8 **avec BOM** pour tous les fichiers PowerShell, par
-  cohérence avec PS5-Core ; la règle `PSUseBOMForUnicodeEncodedFile` est
-  réactivée.
+- Manifests: `CompatiblePSEditions = @('Core')`, `LicenseUri` and `ProjectUri`
+  filled in.
+- Encoding: UTF-8 **with BOM** for all PowerShell files, for consistency with
+  PS5-Core; the `PSUseBOMForUnicodeEncodedFile` rule is enabled again.
 
-### Corrigé
+### Fixed
 
-- `PS7-Core.UI` : le markup Spectre est échappé dans la barre de progression.
-- `PS7-Core.Runtime` : la journalisation n'hérite plus d'un `-WhatIf` de
-  l'appelant.
-- `PS7-Core.Crypto` déclarait `PowerShellVersion = '5.1'` au lieu de `7.0`.
+- `PS7-Core.UI`: Spectre markup is escaped in the progress bar.
+- `PS7-Core.Runtime`: logging no longer inherits a `-WhatIf` from the caller.
+- `PS7-Core.Crypto` declared `PowerShellVersion = '5.1'` instead of `7.0`.
 
 ## [1.3.0] - 2026-09-09
 
-### Ajouté
+### Added
 
-- `PS7-Core.Runtime` : journalisation fichier opt-in (`Initialize-Logging`,
-  `Write-Log`, `Get-LogContext`).
-- `PS7-Core.UI` : `Write-StatusMessage` et `Write-Header` alimentent le log
-  lorsqu'il est actif.
+- `PS7-Core.Runtime`: opt-in file logging (`Initialize-Logging`, `Write-Log`,
+  `Get-LogContext`).
+- `PS7-Core.UI`: `Write-StatusMessage` and `Write-Header` feed the log when it is
+  active.
 
 ## [1.2.1] - 2026-09-09
 
-### Corrigé
+### Fixed
 
-- `PS7-Core.Crypto` : `Get-FileHashExtended` résout les chemins littéralement
-  (noms contenant des crochets).
-- `PS7-Core.UI` : `$UIContext` n'est plus déclaré comme variable exportée ;
-  utiliser `Get-UIContext`.
+- `PS7-Core.Crypto`: `Get-FileHashExtended` resolves paths literally (names
+  containing brackets).
+- `PS7-Core.UI`: `$UIContext` is no longer declared as an exported variable; use
+  `Get-UIContext`.
 
-### Modifié
+### Changed
 
-- Version unique pour les quatre manifestes.
+- Single version for the four manifests.
 
 ## [1.2.0] - 2026-09-05
 
-### Ajouté
+### Added
 
-- `PS7-Core.UI` : backends Spectre / Native interchangeables ;
-  PwshSpectreConsole devient optionnel.
+- `PS7-Core.UI`: interchangeable Spectre / Native backends; PwshSpectreConsole
+  becomes optional.
 
 ## [1.1.0] - 2026-09-04
 
-### Ajouté
+### Added
 
-- Première version autonome, PowerShell 7 uniquement : garde
-  `Assert-PowerShell7`, UI console Spectre.Console, hachage de fichiers et de
-  chaînes.
+- First standalone version, PowerShell 7 only: `Assert-PowerShell7` guard,
+  Spectre.Console console UI, file and string hashing.
 
-[Non publié]: https://github.com/neuraaak/PS7-Core/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/neuraaak/PS7-Core/compare/v1.4.1...HEAD
 [1.4.1]: https://github.com/neuraaak/PS7-Core/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/neuraaak/PS7-Core/releases/tag/v1.4.0

@@ -1,53 +1,53 @@
 # AGENTS.md — PS7-Core
 
-Fichier de référence pour les agents IA travaillant sur ce dépôt.
-Lire entièrement avant toute modification.
+Reference file for AI agents working on this repository.
+Read it in full before making any change.
 
-## Identité du projet
+## Project identity
 
-| Champ          | Valeur                                                    |
+| Field          | Value                                                     |
 | -------------- | --------------------------------------------------------- |
-| **Nom**        | PS7-Core                                                  |
-| **Version**    | `ModuleVersion` de `PS7-Core/PS7-Core.psd1`               |
-| **PowerShell** | 7.0+ uniquement (édition Core) |
-| **Licence**    | MIT                                                       |
+| **Name**       | PS7-Core                                                  |
+| **Version**    | `ModuleVersion` in `PS7-Core/PS7-Core.psd1`               |
+| **PowerShell** | 7.0+ only (Core edition)                                  |
+| **License**    | MIT                                                       |
 | **PSGallery**  | <https://www.powershellgallery.com/packages/PS7-Core>     |
-| **Jumeau**     | <https://github.com/neuraaak/PS5-Core>                    |
+| **Twin**       | <https://github.com/neuraaak/PS5-Core>                    |
 
 ## Architecture
 
 ```text
-PS7-Core/                  méta-module publié, charge les trois sous-modules
-├── PS7-Core.Runtime/      garde de version, journalisation fichier
-├── PS7-Core.UI/           console : backends `Spectre` et `Native`
-└── PS7-Core.Crypto/       hachage de fichiers et de chaînes
-scripts/                   contrôles, construction du package, version
-tests/                     Pester (*.Tests.ps1) et scripts manuels
+PS7-Core/                  published meta-module, loads the three submodules
+├── PS7-Core.Runtime/      version guard, file logging
+├── PS7-Core.UI/           console: `Spectre` and `Native` backends
+└── PS7-Core.Crypto/       file and string hashing
+scripts/                   checks, package build, version
+tests/                     Pester (*.Tests.ps1) and manual scripts
 ```
 
-Le README explique les choix de conception. Le lire avant de les remettre en
-cause : plusieurs « simplifications » évidentes y sont écartées, avec la raison.
+The README explains the design choices. Read it before questioning them: several
+obvious "simplifications" are ruled out there, with the reason.
 
-## Commandes
+## Commands
 
 ```powershell
-pwsh -NoProfile -File scripts/Invoke-Check.ps1      # tous les contrôles de la CI
-pwsh -NoProfile -File scripts/Build-Package.ps1     # construit et vérifie le package
+pwsh -NoProfile -File scripts/Invoke-Check.ps1      # all the CI checks
+pwsh -NoProfile -File scripts/Build-Package.ps1     # builds and verifies the package
 ```
 
 ## Conventions
 
-- Sources PowerShell en UTF-8 **avec BOM** et CRLF.
-- Style Stroustrup, 4 espaces (`PSScriptAnalyzerSettings.psd1`).
-- `FunctionsToExport` se met à jour dans le sous-module **et** à la racine.
-- Surface publique identique à celle de PS5-Core, au nom du garde près.
-- Aucune dépendance obligatoire.
-- Commits : [Conventional Commits](https://www.conventionalcommits.org/fr/),
-  en minuscules, `type(scope): message`.
+- PowerShell sources in UTF-8 **with BOM** and CRLF.
+- Stroustrup style, 4 spaces (`PSScriptAnalyzerSettings.psd1`).
+- `FunctionsToExport` is updated in the submodule **and** at the root.
+- Public surface identical to that of PS5-Core, except for the guard's name.
+- No mandatory dependency.
+- Commits: [Conventional Commits](https://www.conventionalcommits.org/en/), in
+  lowercase, `type(scope): message`.
 
-## À ne pas faire sans accord explicite
+## Not without explicit approval
 
-- Monter `ModuleVersion` : fusionnée sur `main`, une nouvelle version est
-  publiée sur la PowerShell Gallery, où elle ne peut plus être remplacée.
-- Modifier les workflows, déplacer un tag ou forcer un push.
-- Ajouter une dépendance ou retirer une fonction exportée.
+- Bumping `ModuleVersion`: once merged into `main`, a new version is published to
+  the PowerShell Gallery, where it can no longer be replaced.
+- Changing the workflows, moving a tag or force-pushing.
+- Adding a dependency or removing an exported function.
