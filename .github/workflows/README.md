@@ -4,7 +4,7 @@ Numbered workflows each own one responsibility. `03` is a directly dispatched
 workflow, not a reusable one: it is the only PowerShell Gallery publisher.
 
 ```text
-01-ci        <- encoding / version / lint / tests + package install check
+01-ci        <- quality (encoding, version, lint) -> tests; package install check
 02-tag-sync  <- CI -> tag and GitHub Release -> dispatch 03 (separate run)
 03-publish   <- validate/build -> PSGallery upload -> attach .nupkg to release
 ```

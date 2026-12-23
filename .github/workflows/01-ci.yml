@@ -18,13 +18,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: Tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
+  quality:
+    name: Lint & format
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
@@ -32,33 +28,49 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check UTF-8 BOM
-        run: ./scripts/Invoke-Check.ps1 -Task Encoding
+      - run: ./scripts/Invoke-Check.ps1 -Task Encoding
 
-      - name: Check version consistency
-        run: ./scripts/Invoke-Check.ps1 -Task Version
+      - run: ./scripts/Invoke-Check.ps1 -Task Version
 
-      - name: Install Pester and PSScriptAnalyzer
+      - name: Configure lint tools
         run: |
           Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-          Install-Module Pester -MinimumVersion 5.5.0 -Force -Scope CurrentUser -SkipPublisherCheck
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
 
-      - name: PSScriptAnalyzer
-        run: ./scripts/Invoke-Check.ps1 -Task Lint
+      - run: ./scripts/Invoke-Check.ps1 -Task Lint
 
-      - name: Pester
-        run: ./scripts/Invoke-Check.ps1 -Task Test
+  # `Tests (ubuntu-24.04)` and `Tests (windows-2025)` are required status
+  # checks on main: changing the matrix means updating the branch protection.
+  test:
+    name: Tests (${{ matrix.os }})
+    needs: quality
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure test tools
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module Pester -MinimumVersion 5.5.0 -MaximumVersion 5.99.99 -Force -Scope CurrentUser -SkipPublisherCheck
+
+      - run: ./scripts/Invoke-Check.ps1 -Task Test
 
   # Same build as 03-publish: a package that does not install must fail here,
   # not after the version tag has been pushed.
-  package:
-    name: Package
-    runs-on: windows-latest
+  build:
+    name: Build package
+    runs-on: windows-2025
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Build and verify package
+      - run: ./scripts/Build-Package.ps1
         shell: pwsh
-        run: ./scripts/Build-Package.ps1
