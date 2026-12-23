@@ -39,7 +39,7 @@ jobs:
 
       - run: ./scripts/Invoke-Check.ps1 -Task Lint
 
-  # `Tests (ubuntu-latest)` and `Tests (windows-latest)` are required status
+  # `Tests (ubuntu-24.04)` and `Tests (windows-2025)` are required status
   # checks on main: changing the matrix means updating the branch protection.
   test:
     name: Tests (${{ matrix.os }})
@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-24.04, windows-2025]
     timeout-minutes: 15
     defaults:
       run:
