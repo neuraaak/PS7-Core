@@ -1,21 +1,20 @@
 ﻿<#
-    Backend natif de PS7-Core.UI — PowerShell 7 pur, sans dépendance externe.
+    Native backend of PS7-Core.UI - pure PowerShell 7, no external dependency.
 
-    Utilisé quand PwshSpectreConsole est absent (poste où Spectre est bloqué),
-    ou quand Initialize-EnhancedUI -Backend Native le force.
+    Used when PwshSpectreConsole is missing (a machine where Spectre is
+    blocked), or when Initialize-EnhancedUI -Backend Native forces it.
 
-    Ce fichier est dot-sourcé par PS7-Core.UI.psm1 au chargement du module, donc
-    ses fonctions vivent dans la portée du module et voient les variables
-    $script:*. Elles sont internes : seules les fonctions publiques du .psm1
-    sont exportées.
+    This file is dot-sourced by PS7-Core.UI.psm1 when the module loads, so its
+    functions live in the module scope and see the $script:* variables. They are
+    internal: only the public functions of the .psm1 are exported.
 
-    Objectif : un rendu ACCEPTABLE, pas identique à Spectre. Viser l'équivalence
-    visuelle ramènerait aux impasses déjà rencontrées (barre inline maison dont
-    les lignes de statut se collaient à la progression).
+    Goal: an ACCEPTABLE rendering, not one identical to Spectre. Aiming for
+    visual equivalence would lead back to dead ends already met (a homemade
+    inline bar whose status lines stuck to the progress output).
 #>
 
-# Largeur de console utilisable, avec repli quand il n'y a pas de vrai hôte
-# (sortie redirigée, tâche planifiée) : RawUI.WindowSize y lève ou renvoie 0.
+# Usable console width, with a fallback when there is no real host (redirected
+# output, scheduled task): RawUI.WindowSize throws or returns 0 there.
 function Get-ConsoleWidthNative {
     try {
         $width = $Host.UI.RawUI.WindowSize.Width
@@ -33,8 +32,8 @@ function Write-StatusMessageNative {
         [string]$Type
     )
 
-    # Mêmes préfixes et mêmes couleurs que le backend Spectre, afin qu'un script
-    # produise une sortie reconnaissable quel que soit le backend actif.
+    # Same prefixes and same colors as the Spectre backend, so that a script
+    # produces recognizable output whichever backend is active.
     switch ($Type) {
         'Info' { Write-Host $Message -ForegroundColor Cyan }
         'Success' { Write-Host "OK: " -ForegroundColor Green -NoNewline; Write-Host $Message }
@@ -46,16 +45,16 @@ function Write-StatusMessageNative {
     }
 }
 
-# Caractere de filet. U+2500 n'est lisible que si la sortie est reellement en
-# UTF-8 : sur un hote a encodage hérité (PS7 dezippé, console legacy, sortie
-# redirigee) il ressort en mojibake. Le backend natif vise justement ces hotes,
-# et le risque est asymetrique - l'ASCII passe toujours - donc on ne prend le
-# trait fin que lorsqu'on a la preuve que l'encodage le supporte.
+# Rule character. U+2500 is only readable if the output really is UTF-8: on a
+# host with a legacy encoding (unzipped PS7, legacy console, redirected output)
+# it comes out as mojibake. The native backend targets precisely those hosts, and
+# the risk is asymmetric - ASCII always works - so the thin line is used only
+# when there is proof that the encoding supports it.
 function Get-RuleCharNative {
     try {
-        # Sortie redirigee : [Console]::OutputEncoding ne dit rien du decodeur en
-        # aval (fichier, pipe, capture CI), et le trait fin y ressort en mojibake.
-        # L'ASCII garde les journaux lisibles.
+        # Redirected output: [Console]::OutputEncoding says nothing about the
+        # decoder downstream (file, pipe, CI capture), where the thin line comes
+        # out as mojibake. ASCII keeps the logs readable.
         if ([Console]::IsOutputRedirected) { return '-' }
 
         if ([Console]::OutputEncoding.CodePage -eq 65001) { return [string][char]0x2500 }
@@ -72,8 +71,8 @@ function Write-HeaderNative {
         [string]$Color = 'Cyan'
     )
 
-    # Équivalent d'une Spectre Rule : un titre encadré de traits horizontaux.
-    # Volontairement plus pauvre — c'est le prix assumé du mode dégradé.
+    # Equivalent of a Spectre Rule: a title framed by horizontal lines.
+    # Deliberately poorer - the accepted price of the degraded mode.
     $consoleColor = try { [System.ConsoleColor]$Color } catch { [System.ConsoleColor]::Cyan }
 
     $width = Get-ConsoleWidthNative
@@ -98,9 +97,9 @@ function Write-ProgressBarNative {
         [switch]$Completed
     )
 
-    # Write-Progress natif, vue Minimal : validé sous forte charge d'impression
-    # (repro manuel du 2026-09-04, -PrintEvery 1 sur 5000 items). Il occupe une
-    # région de terminal dédiée et ne pollue donc jamais le flux texte.
+    # Native Write-Progress, Minimal view: validated under heavy print load
+    # (manual repro of 2026-09-04, -PrintEvery 1 over 5000 items). It occupies a
+    # dedicated terminal region and so never pollutes the text stream.
     if ($Completed) {
         Write-Progress -Activity $Activity -Id $Id -Completed
         return
@@ -128,17 +127,17 @@ function Start-ProgressScopeNative {
         [scriptblock]$ScriptBlock
     )
 
-    # Passe-plat : il n'y a pas de région live à ouvrir en natif, Write-ProgressBar
-    # utilise directement Write-Progress. Le scope reste néanmoins un VRAI scope —
-    # même invocation via '&' que le backend Spectre — pour que le piège de portée
-    # enfant (une variable réaffectée dedans est perdue à la sortie ; utiliser
-    # List[object] + .Add()) se comporte à l'identique dans les deux backends.
-    # Un script validé sur un backend se comporte donc pareil sur l'autre.
+    # Pass-through: there is no live region to open in native mode,
+    # Write-ProgressBar uses Write-Progress directly. The scope is still a REAL
+    # scope - invoked through '&' exactly like the Spectre backend - so that the
+    # child-scope pitfall (a variable reassigned inside is lost on exit; use
+    # List[object] + .Add()) behaves identically in both backends. A script
+    # validated on one backend therefore behaves the same on the other.
     try {
         & $ScriptBlock $null
     }
     finally {
-        # Rien à démonter côté rendu, mais on aligne le nettoyage sur Spectre.
+        # Nothing to tear down on the display side, but cleanup matches Spectre.
         $script:ProgressTasks = @{}
     }
 }
@@ -150,8 +149,8 @@ function Read-SelectionNative {
         [string]$Message
     )
 
-    # Invite texte numérotée. Sert à la fois de backend natif et de repli au
-    # backend Spectre quand son prompt plante à l'exécution.
+    # Numbered text prompt. Serves both as the native backend and as the fallback
+    # of the Spectre backend when its prompt crashes at runtime.
     Write-Host ""
     Write-StatusMessage $Message -Type Info
 
@@ -189,10 +188,10 @@ function Read-SelectionNative {
 }
 
 function Initialize-ConsoleHostNative {
-    # Le conhost hérité (un .cmd double-cliqué depuis l'Explorateur) n'active pas
-    # le traitement VT100/ANSI par défaut, ce qui fait échouer les prompts
-    # interactifs de Spectre. Sans dépendance : c'est du P/Invoke Win32, donc ce
-    # setup appartient au backend natif et sert aux deux.
+    # The legacy conhost (a .cmd double-clicked from Explorer) does not enable
+    # VT100/ANSI processing by default, which makes Spectre's interactive prompts
+    # fail. No dependency involved: this is Win32 P/Invoke, so the setup belongs
+    # to the native backend and serves both.
     if ($env:OS -eq 'Windows_NT') {
         try {
             $signature = @(
@@ -234,14 +233,14 @@ function Read-ConfirmationNative {
         [bool]$DefaultValue
     )
 
-    # Sert aussi de repli au backend Spectre quand son prompt plante.
+    # Also the fallback of the Spectre backend when its prompt crashes.
     $hint = if ($DefaultValue) { '[Y/n]' } else { '[y/N]' }
 
     while ($true) {
         Write-Host ""
         $answer = (Read-Host "$Message $hint").Trim()
 
-        # Entrée vide = on accepte le défaut proposé par le libellé.
+        # Empty input = accept the default offered by the label.
         if ([string]::IsNullOrEmpty($answer)) {
             return $DefaultValue
         }
@@ -287,10 +286,10 @@ function Read-TextInputNative {
 
 function Get-TextInputRejectionNative {
     <#
-        Retourne $null quand la valeur est acceptable, sinon le motif du refus.
-        Partagé par les deux backends ET par la garde non-interactive : c'est le
-        seul endroit qui décide ce qu'est une saisie valide, pour qu'une valeur
-        refusée à l'invite ne puisse pas être acceptée comme défaut.
+        Returns $null when the value is acceptable, otherwise the reason for the
+        rejection. Shared by both backends AND by the non-interactive guard: this
+        is the only place that decides what valid input is, so that a value
+        rejected at the prompt cannot be accepted as a default.
     #>
     param(
         [string]$Value,
@@ -306,8 +305,8 @@ function Get-TextInputRejectionNative {
         return $null
     }
 
-    # $_ dans le scriptblock de validation : c'est la convention PowerShell
-    # (ValidateScript), et l'appelant l'attend plutôt qu'un paramètre nommé.
+    # $_ in the validation scriptblock: this is the PowerShell convention
+    # (ValidateScript), and callers expect it rather than a named parameter.
     $accepted = ForEach-Object -InputObject $Value -Process $Validate
 
     if ($accepted) {
@@ -323,9 +322,9 @@ function Start-SpinnerNative {
         [scriptblock]$ScriptBlock
     )
 
-    # Pas d'animation ici : la faire tourner demanderait un runspace concurrent
-    # pour un gain purement cosmétique. Le backend natif annonce puis exécute,
-    # comme il le fait déjà pour la barre de progression.
+    # No animation here: running one would need a concurrent runspace for a purely
+    # cosmetic gain. The native backend announces, then runs, as it already does
+    # for the progress bar.
     Write-StatusMessage "$Message..." -Type Info
     return & $ScriptBlock
 }

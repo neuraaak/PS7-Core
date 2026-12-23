@@ -1,8 +1,8 @@
 ﻿<#
-    Suite Pester 5 de PS7-Core, non interactive.
+    Pester 5 suite for PS7-Core, non-interactive.
 
-    Complete (sans les remplacer) les scripts maison de ce dossier. Ne requiert
-    PAS PwshSpectreConsole : seul le backend Native est exerce ici.
+    Complements (without replacing) the homemade scripts in this folder. Does NOT
+    require PwshSpectreConsole: only the Native backend is exercised here.
 
         Invoke-Pester -Path ./tests -Output Detailed
 #>
@@ -32,7 +32,7 @@ BeforeAll {
     $script:Root = Split-Path -Parent $PSScriptRoot
     Import-Module (Join-Path $script:Root 'PS7-Core/PS7-Core.psd1') -Force
 
-    # Vecteurs de reference publics (FIPS 180-2 / RFC 1321) pour 'abc'.
+    # Public reference vectors (FIPS 180-2 / RFC 1321) for 'abc'.
     $script:AbcSha256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
     $script:AbcSha1 = 'a9993e364706816aba3e25717850c26c9cd0d89d'
     $script:AbcMd5 = '900150983cd24fb0d6963f7d28e17f72'
@@ -42,8 +42,8 @@ AfterAll {
     Remove-Module PS7-Core -Force -ErrorAction SilentlyContinue
 }
 
-Describe 'Manifestes' {
-    It '<Path> est valide' -TestCases $script:Manifests {
+Describe 'Manifests' {
+    It '<Path> is valid' -TestCases $script:Manifests {
         $m = Test-ModuleManifest -Path $Path -ErrorAction Stop
         $m.PowerShellVersion | Should -Be ([version]'7.0')
         $m.CompatiblePSEditions | Should -Be @('Core')
@@ -52,17 +52,17 @@ Describe 'Manifestes' {
     }
 }
 
-Describe 'Import du module' {
-    It 'charge PS7-Core' {
+Describe 'Module import' {
+    It 'loads PS7-Core' {
         Get-Module PS7-Core | Should -Not -BeNullOrEmpty
     }
 
-    It 'exporte <Name>' -TestCases $script:Exports {
+    It 'exports <Name>' -TestCases $script:Exports {
         Get-Command -Module PS7-Core -Name $Name -ErrorAction SilentlyContinue |
             Should -Not -BeNullOrEmpty
     }
 
-    It 'Assert-PowerShell7 ne leve rien sous PS7' {
+    It 'Assert-PowerShell7 does not throw under PS7' {
         { Assert-PowerShell7 } | Should -Not -Throw
     }
 }
@@ -71,7 +71,7 @@ Describe 'PS7-Core.Crypto' {
     BeforeAll {
         $script:AbcFile = Join-Path $TestDrive 'abc.txt'
         [System.IO.File]::WriteAllBytes($script:AbcFile, [System.Text.Encoding]::ASCII.GetBytes('abc'))
-        $script:BracketFile = Join-Path $TestDrive 'copie[1].txt'
+        $script:BracketFile = Join-Path $TestDrive 'copy[1].txt'
         [System.IO.File]::WriteAllBytes($script:BracketFile, [System.Text.Encoding]::ASCII.GetBytes('abc'))
     }
 
@@ -82,41 +82,41 @@ Describe 'PS7-Core.Crypto' {
         Get-StringHash -String 'abc' -UpperCase | Should -BeExactly $script:AbcSha256.ToUpper()
     }
     It 'Get-FileHashExtended SHA256' { Get-FileHashExtended -Path $script:AbcFile | Should -Be $script:AbcSha256 }
-    It 'Get-FileHashExtended resout les crochets litteralement' {
+    It 'Get-FileHashExtended resolves brackets literally' {
         Get-FileHashExtended -Path $script:BracketFile | Should -Be $script:AbcSha256
     }
-    It 'Test-FileIntegrity accepte le bon hash' {
+    It 'Test-FileIntegrity accepts the correct hash' {
         Test-FileIntegrity -Path $script:AbcFile -ExpectedHash $script:AbcSha256 | Should -BeTrue
     }
-    It 'Test-FileIntegrity rejette un mauvais hash' {
+    It 'Test-FileIntegrity rejects a wrong hash' {
         Test-FileIntegrity -Path $script:AbcFile -ExpectedHash ('0' * 64) -WarningAction SilentlyContinue |
             Should -BeFalse
     }
 }
 
-Describe 'PS7-Core.UI (backend Native)' {
+Describe 'PS7-Core.UI (Native backend)' {
     BeforeAll {
         $script:Ctx = Initialize-EnhancedUI -Backend Native
     }
 
-    It 'selectionne le backend Native' {
+    It 'selects the Native backend' {
         $script:Ctx.Backend | Should -Be 'Native'
         (Get-UIContext).Backend | Should -Be 'Native'
         (Get-UIContext).Initialized | Should -BeTrue
     }
 
-    It 'Write-StatusMessage <Type> ne leve rien' -TestCases @(
+    It 'Write-StatusMessage <Type> does not throw' -TestCases @(
         @{ Type = 'Info' }, @{ Type = 'Success' }, @{ Type = 'Warning' },
         @{ Type = 'Error' }, @{ Type = 'Skipped' }, @{ Type = 'Debug' }
     ) {
         { Write-StatusMessage -Message 'test' -Type $Type 6>$null } | Should -Not -Throw
     }
 
-    It 'Write-StatusMessage accepte $null sans invite' {
+    It 'Write-StatusMessage accepts $null without prompting' {
         { Write-StatusMessage -Message $null 6>$null } | Should -Not -Throw
     }
 
-    It 'Write-Header ne leve rien' {
-        { Write-Header -Title 'Titre' 6>$null } | Should -Not -Throw
+    It 'Write-Header does not throw' {
+        { Write-Header -Title 'Title' 6>$null } | Should -Not -Throw
     }
 }

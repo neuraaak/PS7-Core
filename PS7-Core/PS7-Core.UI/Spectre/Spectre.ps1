@@ -1,11 +1,11 @@
 ﻿<#
-    Backend Spectre.Console de PS7-Core.UI, adossé à PwshSpectreConsole.
+    Spectre.Console backend of PS7-Core.UI, built on PwshSpectreConsole.
 
-    Dot-sourcé par PS7-Core.UI.psm1 au chargement du module, TOUJOURS — y compris
-    quand PwshSpectreConsole est absent. Définir ces fonctions ne coûte rien :
-    seuls leurs corps ont besoin de la lib, à l'appel. C'est ce qui permet de
-    forcer l'un ou l'autre backend depuis une machine où Spectre est installé,
-    et donc de tester le chemin natif sans machine dédiée.
+    ALWAYS dot-sourced by PS7-Core.UI.psm1 when the module loads, even when
+    PwshSpectreConsole is missing. Defining these functions costs nothing: only
+    their bodies need the library, when called. This is what allows forcing
+    either backend from a machine where Spectre is installed, and therefore
+    testing the native path without a dedicated machine.
 #>
 
 function Test-SpectreAvailable {
@@ -22,11 +22,10 @@ function Test-SpectreAvailable {
 
 function ConvertTo-SpectreSafeText {
     <#
-        Neutralise le markup Spectre dans du texte venu de l'appelant. Spectre lit
-        `[xxx]` comme une reference de style : un texte non echappe contenant des
-        crochets fait lever un InvalidOperationException ("Could not find color or
-        style") qui arrete le processus. Le doublement des crochets est
-        l'echappement officiel de Spectre.Console.
+        Neutralizes Spectre markup in text supplied by the caller. Spectre reads
+        `[xxx]` as a style reference: unescaped text containing brackets raises an
+        InvalidOperationException ("Could not find color or style") that stops the
+        process. Doubling the brackets is the official Spectre.Console escape.
     #>
     param([string]$Text)
 
@@ -39,9 +38,9 @@ function Write-StatusMessageSpectre {
         [string]$Type
     )
 
-    # Le markup est requis pour la couleur : Write-SpectreHost sans [tags] rend
-    # du texte brut. On échappe les [ ] du contenu utilisateur pour ne pas casser
-    # le parseur de markup.
+    # Markup is required for color: Write-SpectreHost without [tags] renders plain
+    # text. The [ ] of the user content are escaped so as not to break the markup
+    # parser.
     $safe = ConvertTo-SpectreSafeText $Message
     $markup = switch ($Type) {
         'Info' { "[cyan]$safe[/]" }
@@ -54,8 +53,8 @@ function Write-StatusMessageSpectre {
     }
 
     if ($null -ne $script:CurrentProgressContext) {
-        # Write-SpectreHost glitche depuis l'intérieur d'une région live Spectre
-        # (vérifié manuellement) ; AnsiConsole.MarkupLine non.
+        # Write-SpectreHost glitches from inside a Spectre live region (checked
+        # manually); AnsiConsole.MarkupLine does not.
         [Spectre.Console.AnsiConsole]::MarkupLine($markup)
     }
     else {
@@ -86,11 +85,11 @@ function Write-ProgressBarSpectre {
         [switch]$Completed
     )
 
-    # Appelée uniquement depuis l'intérieur d'un Start-ProgressScope Spectre :
-    # une tâche du ProgressContext live par Activity distincte, pour que barre et
-    # flot de messages coexistent sans corrompre la console.
-    # La cle du dictionnaire reste l'Activity brute ; seul ce qui part vers
-    # Spectre est echappe.
+    # Only called from inside a Spectre Start-ProgressScope: one task of the live
+    # ProgressContext per distinct Activity, so that the bar and the message
+    # stream coexist without corrupting the console.
+    # The dictionary key stays the raw Activity; only what goes to Spectre is
+    # escaped.
     if (-not $script:ProgressTasks.ContainsKey($Activity)) {
         $script:ProgressTasks[$Activity] = $script:CurrentProgressContext.AddTask(
             (ConvertTo-SpectreSafeText $Activity))
@@ -107,8 +106,8 @@ function Write-ProgressBarSpectre {
     $percentComplete = if ($Total -gt 0) { ($Current / $Total) * 100 } else { 0 }
     $percentComplete = [Math]::Min(100, [Math]::Max(0, $percentComplete))
 
-    # Description est du markup, comme le libelle passe a AddTask : sans
-    # echappement, un -Status "[1/3] projet" arrete le processus.
+    # Description is markup, like the label passed to AddTask: without escaping, a
+    # -Status "[1/3] project" stops the process.
     $safeActivity = ConvertTo-SpectreSafeText $Activity
     $task.Description = if ($Status) {
         "$safeActivity - $(ConvertTo-SpectreSafeText $Status)"
@@ -122,13 +121,13 @@ function Start-ProgressScopeSpectre {
         [scriptblock]$ScriptBlock
     )
 
-    # Volontairement PAS de .GetNewClosure() : Spectre invoque ce scriptblock
-    # depuis l'intérieur de son propre callback (Progress.Start()), et
-    # GetNewClosure() le détacherait sur une copie privée des variables $script:
-    # du module — les écritures sur $script:CurrentProgressContext deviendraient
-    # invisibles à Write-ProgressBar / Write-StatusMessage, qui lisent la vraie
-    # portée du module (vérifié empiriquement). On range donc le scriptblock
-    # utilisateur dans une variable de module plutôt que dans une capture.
+    # Deliberately NO .GetNewClosure(): Spectre invokes this scriptblock from
+    # inside its own callback (Progress.Start()), and GetNewClosure() would detach
+    # it onto a private copy of the module's $script: variables - writes to
+    # $script:CurrentProgressContext would become invisible to Write-ProgressBar /
+    # Write-StatusMessage, which read the real module scope (checked empirically).
+    # The user scriptblock is therefore stored in a module variable rather than in
+    # a capture.
     $script:ActiveScopeScriptBlock = $ScriptBlock
 
     $wrapped = {
@@ -165,9 +164,9 @@ function Read-SelectionSpectre {
 
     return @(
         foreach ($selection in $selected) {
-            # Spectre renvoie soit l'objet de choix (propriété Value), soit le
-            # simple libellé selon les versions : ne pas supposer que .Value
-            # existe, sinon l'appelant reçoit des valeurs nulles.
+            # Spectre returns either the choice object (Value property) or the
+            # plain label depending on the version: do not assume that .Value
+            # exists, otherwise the caller receives null values.
             $valueProperty = $selection.PSObject.Properties['Value']
 
             if ($null -ne $valueProperty) {
@@ -222,8 +221,8 @@ function Read-TextInputSpectre {
             return $answer
         }
 
-        # Read-SpectreText ne porte pas de validateur : on redemande nous-mêmes
-        # plutôt que de rendre une valeur que l'appelant a déjà refusée.
+        # Read-SpectreText has no validator: prompt again ourselves rather than
+        # return a value the caller has already rejected.
         Write-StatusMessage $rejection -Type Warning
     }
 }
@@ -235,9 +234,9 @@ function Start-SpinnerSpectre {
         [string]$Spinner
     )
 
-    # Même raison que Start-ProgressScopeSpectre : pas de .GetNewClosure(), le
-    # scriptblock utilisateur passe par une variable de module pour que ses
-    # écritures restent visibles depuis la vraie portée du module.
+    # Same reason as Start-ProgressScopeSpectre: no .GetNewClosure(), the user
+    # scriptblock goes through a module variable so that its writes stay visible
+    # from the real module scope.
     $script:ActiveSpinnerScriptBlock = $ScriptBlock
 
     $wrapped = { & $script:ActiveSpinnerScriptBlock }

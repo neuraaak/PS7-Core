@@ -1,13 +1,13 @@
 ﻿<#
-    Scenarios partages par Show-UiBackend.Spectre.ps1 et Show-UiBackend.Native.ps1.
+    Scenarios shared by Show-UiBackend.Spectre.ps1 and Show-UiBackend.Native.ps1.
 
-    Deux volets :
-      1. Robustesse - assertions automatiques : arguments invalides, valeurs
-         limites, mauvais types, injection de markup, parite entre backends.
-      2. Rendu - sortie visuelle a inspecter a l'oeil, seule facon de juger
-         l'affichage (un shell redirige ne rend ni Write-Progress ni Spectre).
+    Two parts:
+      1. Robustness - automatic assertions: invalid arguments, boundary values,
+         wrong types, markup injection, parity between backends.
+      2. Rendering - visual output to inspect by eye, the only way to judge the
+         display (a redirected shell renders neither Write-Progress nor Spectre).
 
-    Ce fichier est dot-source, il ne s'execute pas seul.
+    This file is dot-sourced, it does not run on its own.
 #>
 
 $script:Checks = @{ Pass = 0; Fail = 0; Skip = 0 }
@@ -21,12 +21,12 @@ function Assert-Check {
     $status = $null
     $color = 'Green'
     try {
-        # 6>$null : les fonctions testees ecrivent via Write-Host, dont le flux
-        # d'information est supprimable. Sans cela le test de 4000 caracteres
-        # noie l'ecran et rend la suite illisible - or c'est un outil qu'on lance
-        # apres chaque modification. Montrer la sortie est le role du volet
-        # visuel. (Le backend Spectre ecrit droit sur la console et echappe a
-        # cette redirection : quelques lignes subsistent, sans gravite.)
+        # 6>$null: the functions under test write through Write-Host, whose
+        # information stream can be suppressed. Without this, the 4000-character
+        # test floods the screen and makes the suite unreadable - yet this is a
+        # tool to run after every change. Showing the output is the job of the
+        # visual part. (The Spectre backend writes straight to the console and
+        # escapes this redirection: a few lines remain, harmless.)
         $result = & $Body 6>$null
         if ($result -eq $true) {
             $script:Checks.Pass++
@@ -51,13 +51,13 @@ function Assert-Check {
         $color = 'Red'
     }
 
-    # Le libelle est imprime APRES l'execution, en une ligne complete : ecrire un
-    # libelle -NoNewline puis laisser la fonction testee (et Write-Progress)
-    # ecrire dedans corrompt l'affichage en terminal reel.
+    # The label is printed AFTER the run, as one complete line: writing a label
+    # with -NoNewline and then letting the function under test (and
+    # Write-Progress) write into it corrupts the display in a real terminal.
     Write-Host ("  [{0,-58}] {1}" -f $Name, $status) -ForegroundColor $color
 }
 
-# Vrai si le scriptblock leve, faux sinon. Sert aux cas "doit refuser".
+# True if the scriptblock throws, false otherwise. For "must refuse" cases.
 function Test-Throws {
     param([scriptblock]$Body)
     try { & $Body | Out-Null; return $false } catch { return $true }
@@ -67,12 +67,12 @@ function Invoke-RobustnessChecks {
     param(
         [string]$Backend,
 
-        # Valeurs extremes. Hors -Thorough, les entrees longues restent lisibles :
-        # le backend Spectre ecrit droit sur la console et echappe a toute
-        # redirection de flux, donc un message de 4000 caracteres noie l'ecran.
-        # On ne neutralise PAS le moteur de rendu pour se taire - verifier qu'il
-        # encaisse une entree longue fait partie de l'interet du test - on rend
-        # simplement l'extreme optionnel.
+        # Extreme values. Without -Thorough, long inputs stay readable: the
+        # Spectre backend writes straight to the console and escapes any stream
+        # redirection, so a 4000-character message floods the screen. The renderer
+        # is NOT neutralized to keep things quiet - checking that it withstands a
+        # long input is part of the point of the test - the extreme is simply made
+        # optional.
         [switch]$Thorough
     )
 
@@ -80,54 +80,54 @@ function Invoke-RobustnessChecks {
     $longTitle = if ($Thorough) { 400 } else { 120 }
 
     Write-Host ""
-    Write-Host "  Robustesse - backend $Backend" -ForegroundColor Cyan
+    Write-Host "  Robustness - $Backend backend" -ForegroundColor Cyan
     Write-Host ("  " + "-" * 62) -ForegroundColor DarkGray
 
-    # --- Write-StatusMessage : arguments hors contrat ---------------------
+    # --- Write-StatusMessage: out-of-contract arguments -------------------
 
-    Assert-Check "Write-StatusMessage refuse un -Type inconnu" {
+    Assert-Check "Write-StatusMessage refuses an unknown -Type" {
         Test-Throws { Write-StatusMessage 'x' -Type 'Chartreuse' }
     }
 
-    # Une fonction d'affichage doit etre totale : un script qui passe une
-    # variable vide ou nulle ne doit pas planter pour autant.
-    Assert-Check "Write-StatusMessage tolere un message null" {
+    # A display function must be total: a script that passes an empty or null
+    # variable must not crash because of it.
+    Assert-Check "Write-StatusMessage tolerates a null message" {
         Write-StatusMessage $null -Type Info
         return $true
     }
 
-    Assert-Check "Write-StatusMessage accepte une chaine vide" {
+    Assert-Check "Write-StatusMessage accepts an empty string" {
         Write-StatusMessage '' -Type Info
         return $true
     }
 
-    Assert-Check "Write-StatusMessage accepte un message multi-ligne" {
-        Write-StatusMessage ("ligne1" + [Environment]::NewLine + "ligne2") -Type Info
+    Assert-Check "Write-StatusMessage accepts a multi-line message" {
+        Write-StatusMessage ("line1" + [Environment]::NewLine + "line2") -Type Info
         return $true
     }
 
-    Assert-Check "Write-StatusMessage accepte un message de $longMessage caracteres" {
+    Assert-Check "Write-StatusMessage accepts a $longMessage-character message" {
         Write-StatusMessage ('a' * $longMessage) -Type Info
         return $true
     }
 
-    Assert-Check "Write-StatusMessage accepte accents" {
-        Write-StatusMessage 'eaus accentues : ok' -Type Success
+    Assert-Check "Write-StatusMessage accepts accents" {
+        Write-StatusMessage 'accented text: ok' -Type Success
         return $true
     }
 
-    # Le markup fourni par l'utilisateur ne doit jamais etre interprete comme
-    # une balise de rendu : c'est une injection, pas du style.
-    Assert-Check "Write-StatusMessage n'interprete pas le markup utilisateur" {
+    # Markup supplied by the user must never be interpreted as a rendering tag:
+    # that is an injection, not styling.
+    Assert-Check "Write-StatusMessage does not interpret user markup" {
         if ((Get-UIContext).Backend -eq 'Spectre') {
-            # Write-SpectreHost ecrit droit sur la console, hors des flux
-            # capturables : on l'ombre par un stub pour voir ce qui lui est passe.
+            # Write-SpectreHost writes straight to the console, outside the
+            # capturable streams: shadow it with a stub to see what it is given.
             $script:MarkupCapture = [System.Collections.Generic.List[string]]::new()
             function global:Write-SpectreHost { param([string]$s) $script:MarkupCapture.Add($s) }
             try {
                 Write-StatusMessage '[red]injection[/]' -Type Info
                 $line = $script:MarkupCapture -join ' '
-                # Echappement Spectre attendu : '[' -> '[[' et ']' -> ']]'
+                # Expected Spectre escape: '[' -> '[[' and ']' -> ']]'
                 return ($line -match '\[\[red\]\]') -and ($line -match 'injection')
             }
             finally {
@@ -139,123 +139,123 @@ function Invoke-RobustnessChecks {
         return $out -match 'injection'
     }
 
-    Assert-Check "Write-StatusMessage accepte des crochets desequilibres" {
-        Write-StatusMessage 'valeur=[42' -Type Info
-        Write-StatusMessage 'valeur=43]' -Type Info
+    Assert-Check "Write-StatusMessage accepts unbalanced brackets" {
+        Write-StatusMessage 'value=[42' -Type Info
+        Write-StatusMessage 'value=43]' -Type Info
         return $true
     }
 
-    Assert-Check "Write-StatusMessage accepte un non-string coercible" {
+    Assert-Check "Write-StatusMessage accepts a coercible non-string" {
         Write-StatusMessage 42 -Type Info
         return $true
     }
 
-    # --- Write-ProgressBar : valeurs limites ------------------------------
+    # --- Write-ProgressBar: boundary values -------------------------------
 
-    Assert-Check "Write-ProgressBar tolere Total = 0 (pas de division par zero)" {
-        Write-ProgressBar -Activity 'limite' -Current 5 -Total 0
-        Write-ProgressBar -Activity 'limite' -Completed
+    Assert-Check "Write-ProgressBar tolerates Total = 0 (no division by zero)" {
+        Write-ProgressBar -Activity 'boundary' -Current 5 -Total 0
+        Write-ProgressBar -Activity 'boundary' -Completed
         return $true
     }
 
-    Assert-Check "Write-ProgressBar borne Current > Total" {
-        Write-ProgressBar -Activity 'limite' -Current 500 -Total 10
-        Write-ProgressBar -Activity 'limite' -Completed
+    Assert-Check "Write-ProgressBar clamps Current > Total" {
+        Write-ProgressBar -Activity 'boundary' -Current 500 -Total 10
+        Write-ProgressBar -Activity 'boundary' -Completed
         return $true
     }
 
-    Assert-Check "Write-ProgressBar borne un Current negatif" {
-        Write-ProgressBar -Activity 'limite' -Current -20 -Total 10
-        Write-ProgressBar -Activity 'limite' -Completed
+    Assert-Check "Write-ProgressBar clamps a negative Current" {
+        Write-ProgressBar -Activity 'boundary' -Current -20 -Total 10
+        Write-ProgressBar -Activity 'boundary' -Completed
         return $true
     }
 
-    # On verifie le CONTRAT via les metadonnees, sans declencher la liaison :
-    # omettre un parametre obligatoire ouvre une invite interactive en terminal
-    # reel (verifie), ce qui figerait cette suite.
-    Assert-Check "Write-ProgressBar declare Activity obligatoire" {
+    # The CONTRACT is checked through metadata, without triggering binding:
+    # omitting a mandatory parameter opens an interactive prompt in a real
+    # terminal (verified), which would hang this suite.
+    Assert-Check "Write-ProgressBar declares Activity mandatory" {
         $attr = (Get-Command Write-ProgressBar).Parameters['Activity'].Attributes |
             Where-Object { $_ -is [System.Management.Automation.ParameterAttribute] }
         return [bool]($attr.Mandatory -contains $true)
     }
 
-    Assert-Check "Write-ProgressBar refuse une Activity nulle" {
+    Assert-Check "Write-ProgressBar refuses a null Activity" {
         Test-Throws { Write-ProgressBar -Activity $null -Current 1 -Total 2 }
     }
 
-    Assert-Check "Write-ProgressBar -Completed sans progression prealable" {
-        Write-ProgressBar -Activity 'jamais-commence' -Completed
+    Assert-Check "Write-ProgressBar -Completed without prior progress" {
+        Write-ProgressBar -Activity 'never-started' -Completed
         return $true
     }
 
-    Assert-Check "Write-ProgressBar refuse un Total non numerique" {
-        Test-Throws { Write-ProgressBar -Activity 'x' -Current 1 -Total 'beaucoup' }
+    Assert-Check "Write-ProgressBar refuses a non-numeric Total" {
+        Test-Throws { Write-ProgressBar -Activity 'x' -Current 1 -Total 'many' }
     }
 
-    # --- Write-Header : limites de rendu ----------------------------------
+    # --- Write-Header: rendering limits -----------------------------------
 
-    Assert-Check "Write-Header accepte un titre plus large que la console" {
+    Assert-Check "Write-Header accepts a title wider than the console" {
         Write-Header ('T' * $longTitle)
         return $true
     }
 
-    Assert-Check "Write-Header tolere une couleur inconnue" {
-        Write-Header 'couleur inconnue' -Color 'Chartreuse'
+    Assert-Check "Write-Header tolerates an unknown color" {
+        Write-Header 'unknown color' -Color 'Chartreuse'
         return $true
     }
 
-    Assert-Check "Write-Header refuse un titre null" {
+    Assert-Check "Write-Header refuses a null title" {
         Test-Throws { Write-Header $null }
     }
 
-    # --- Read-Selection : entrees degenerees ------------------------------
+    # --- Read-Selection: degenerate inputs --------------------------------
 
-    Assert-Check "Read-Selection sur une collection vide retourne du vide" {
-        $r = @(Read-Selection -Items @() -Message 'vide')
+    Assert-Check "Read-Selection on an empty collection returns nothing" {
+        $r = @(Read-Selection -Items @() -Message 'empty')
         return $r.Count -eq 0
     }
 
-    Assert-Check "Read-Selection avec entree redirigee conserve tout" {
-        # Uniquement valide quand stdin EST redirige : sinon la fonction affiche
-        # une vraie invite et attend l'utilisateur, ce qu'une assertion ne peut
-        # ni piloter ni interpreter (constate en terminal reel).
+    Assert-Check "Read-Selection with redirected input keeps everything" {
+        # Only valid when stdin IS redirected: otherwise the function shows a real
+        # prompt and waits for the user, which an assertion can neither drive nor
+        # interpret (observed in a real terminal).
         if (-not [Console]::IsInputRedirected) { return 'SKIP' }
         $items = @('a', 'b', 'c')
-        $r = @(Read-Selection -Items $items -Message 'redirige')
+        $r = @(Read-Selection -Items $items -Message 'redirected')
         return $r.Count -eq 3
     }
 
-    Assert-Check "Read-Selection accepte un LabelProperty absent des objets" {
+    Assert-Check "Read-Selection accepts a LabelProperty missing from the objects" {
         if (-not [Console]::IsInputRedirected) { return 'SKIP' }
-        $items = @([PSCustomObject]@{ Autre = 1 })
-        $r = @(Read-Selection -Items $items -LabelProperty 'Inexistant')
+        $items = @([PSCustomObject]@{ Other = 1 })
+        $r = @(Read-Selection -Items $items -LabelProperty 'Nonexistent')
         return $r.Count -eq 1
     }
 
-    # --- Start-ProgressScope : contrat et parite --------------------------
+    # --- Start-ProgressScope: contract and parity -------------------------
 
-    Assert-Check "Start-ProgressScope refuse l'imbrication" {
+    Assert-Check "Start-ProgressScope refuses nesting" {
         Test-Throws { Start-ProgressScope { Start-ProgressScope { } } }
     }
 
-    Assert-Check "Start-ProgressScope remet l'etat a plat apres une exception" {
-        try { Start-ProgressScope { throw 'boum' } } catch { }
-        # Une seconde ouverture doit reussir : sinon le sentinelle est reste arme.
+    Assert-Check "Start-ProgressScope resets its state after an exception" {
+        try { Start-ProgressScope { throw 'boom' } } catch { }
+        # A second opening must succeed: otherwise the sentinel is still set.
         Start-ProgressScope { }
         return $true
     }
 
-    Assert-Check "Start-ProgressScope propage la sortie du scriptblock" {
-        $r = Start-ProgressScope { 'valeur-de-retour' }
-        return ($r -contains 'valeur-de-retour')
+    Assert-Check "Start-ProgressScope propagates the scriptblock output" {
+        $r = Start-ProgressScope { 'return-value' }
+        return ($r -contains 'return-value')
     }
 
-    Assert-Check "Start-ProgressScope refuse un scriptblock absent" {
+    Assert-Check "Start-ProgressScope refuses a missing scriptblock" {
         Test-Throws { Start-ProgressScope -ScriptBlock $null }
     }
 
-    Assert-Check "le piege de portee enfant se comporte pareil dans les 2 backends" {
-        # += sur un tableau est perdu (copie locale) ; .Add() sur une List survit.
+    Assert-Check "the child-scope pitfall behaves the same in both backends" {
+        # += on an array is lost (local copy); .Add() on a List survives.
         $lost = @()
         $kept = [System.Collections.Generic.List[object]]::new()
         Start-ProgressScope {
@@ -265,59 +265,59 @@ function Invoke-RobustnessChecks {
         return ($lost.Count -eq 0) -and ($kept.Count -eq 1)
     }
 
-    # --- Start-Spinner : contrat et parite --------------------------------
+    # --- Start-Spinner: contract and parity -------------------------------
 
-    Assert-Check "Start-Spinner propage la sortie du scriptblock" {
-        $r = Start-Spinner -Message 'travail' -ScriptBlock { 'valeur-de-retour' }
-        return ($r -contains 'valeur-de-retour')
+    Assert-Check "Start-Spinner propagates the scriptblock output" {
+        $r = Start-Spinner -Message 'work' -ScriptBlock { 'return-value' }
+        return ($r -contains 'return-value')
     }
 
-    Assert-Check "Start-Spinner refuse l'imbrication" {
+    Assert-Check "Start-Spinner refuses nesting" {
         Test-Throws { Start-Spinner -Message 'a' -ScriptBlock { Start-Spinner -Message 'b' -ScriptBlock { } } }
     }
 
-    Assert-Check "Start-Spinner et Start-ProgressScope se refusent mutuellement" {
-        # Spectre ne sait empiler ni Status dans Progress ni l'inverse : les deux
-        # sens sont refuses explicitement, pour que le contrat ne depende pas du
-        # backend actif.
-        $unSens = Test-Throws { Start-ProgressScope { Start-Spinner -Message 'x' -ScriptBlock { } } }
-        $autreSens = Test-Throws { Start-Spinner -Message 'x' -ScriptBlock { Start-ProgressScope { } } }
-        return $unSens -and $autreSens
+    Assert-Check "Start-Spinner and Start-ProgressScope refuse each other" {
+        # Spectre can stack neither a Status in a Progress nor the reverse: both
+        # directions are refused explicitly, so that the contract does not depend
+        # on the active backend.
+        $oneWay = Test-Throws { Start-ProgressScope { Start-Spinner -Message 'x' -ScriptBlock { } } }
+        $otherWay = Test-Throws { Start-Spinner -Message 'x' -ScriptBlock { Start-ProgressScope { } } }
+        return $oneWay -and $otherWay
     }
 
-    Assert-Check "Start-Spinner remet l'etat a plat apres une exception" {
-        try { Start-Spinner -Message 'travail' -ScriptBlock { throw 'boum' } } catch { }
-        # Un second appel doit reussir : sinon le sentinelle est reste arme.
-        Start-Spinner -Message 'travail' -ScriptBlock { } | Out-Null
+    Assert-Check "Start-Spinner resets its state after an exception" {
+        try { Start-Spinner -Message 'work' -ScriptBlock { throw 'boom' } } catch { }
+        # A second call must succeed: otherwise the sentinel is still set.
+        Start-Spinner -Message 'work' -ScriptBlock { } | Out-Null
         return $true
     }
 
-    Assert-Check "Start-Spinner refuse un scriptblock absent" {
-        Test-Throws { Start-Spinner -Message 'travail' -ScriptBlock $null }
+    Assert-Check "Start-Spinner refuses a missing scriptblock" {
+        Test-Throws { Start-Spinner -Message 'work' -ScriptBlock $null }
     }
 
-    # --- Invites : contrat non interactif ---------------------------------
+    # --- Prompts: non-interactive contract --------------------------------
 
-    Assert-Check "Read-Confirmation avec entree redirigee rend le defaut" {
-        # Uniquement valide quand stdin EST redirige : sinon la fonction affiche
-        # une vraie invite et attend l'utilisateur, ce qu'une assertion ne peut
-        # ni piloter ni interpreter.
+    Assert-Check "Read-Confirmation with redirected input returns the default" {
+        # Only valid when stdin IS redirected: otherwise the function shows a real
+        # prompt and waits for the user, which an assertion can neither drive nor
+        # interpret.
         if (-not [Console]::IsInputRedirected) { return 'SKIP' }
-        return ((Read-Confirmation -Message 'continuer ?') -eq $false) -and
-        ((Read-Confirmation -Message 'continuer ?' -DefaultValue $true) -eq $true)
+        return ((Read-Confirmation -Message 'continue?') -eq $false) -and
+        ((Read-Confirmation -Message 'continue?' -DefaultValue $true) -eq $true)
     }
 
-    Assert-Check "Read-TextInput avec entree redirigee rend -Default" {
+    Assert-Check "Read-TextInput with redirected input returns -Default" {
         if (-not [Console]::IsInputRedirected) { return 'SKIP' }
-        return (Read-TextInput -Message 'nom ?' -Default 'repli') -eq 'repli'
+        return (Read-TextInput -Message 'name?' -Default 'fallback') -eq 'fallback'
     }
 
-    Assert-Check "Read-TextInput redirige sans -Default leve" {
+    Assert-Check "Read-TextInput redirected without -Default throws" {
         if (-not [Console]::IsInputRedirected) { return 'SKIP' }
-        return Test-Throws { Read-TextInput -Message 'nom ?' }
+        return Test-Throws { Read-TextInput -Message 'name?' }
     }
 
-    Assert-Check "Get-UIContext expose le backend reellement actif" {
+    Assert-Check "Get-UIContext exposes the backend actually active" {
         return (Get-UIContext).Backend -eq $Backend
     }
 }
@@ -326,41 +326,41 @@ function Invoke-VisualDemo {
     param([string]$Backend)
 
     Write-Host ""
-    Write-Host "  Rendu visuel - backend $Backend" -ForegroundColor Cyan
-    Write-Host "  (a inspecter a l'oeil : couleurs, alignement, artefacts)" -ForegroundColor DarkGray
+    Write-Host "  Visual rendering - $Backend backend" -ForegroundColor Cyan
+    Write-Host "  (inspect by eye: colors, alignment, artifacts)" -ForegroundColor DarkGray
     Write-Host ""
 
-    Write-Header "Demonstration $Backend"
+    Write-Header "$Backend demonstration"
 
     foreach ($type in @('Info', 'Success', 'Warning', 'Error', 'Skipped', 'Debug')) {
-        Write-StatusMessage "message de type $type" -Type $type
+        Write-StatusMessage "message of type $type" -Type $type
     }
 
     Write-Host ""
-    Write-Host "  Progression seule (50 pas) :" -ForegroundColor DarkGray
+    Write-Host "  Progress alone (50 steps):" -ForegroundColor DarkGray
     Start-ProgressScope {
         for ($i = 1; $i -le 50; $i++) {
-            Write-ProgressBar -Activity 'Traitement' -Current $i -Total 50 -Status "element-$i"
+            Write-ProgressBar -Activity 'Processing' -Current $i -Total 50 -Status "item-$i"
             Start-Sleep -Milliseconds 25
         }
-        Write-ProgressBar -Activity 'Traitement' -Completed
+        Write-ProgressBar -Activity 'Processing' -Completed
     }
 
     Write-Host ""
-    Write-Host "  Progression + messages entrelaces (le cas qui corrompait l'affichage) :" -ForegroundColor DarkGray
+    Write-Host "  Progress + interleaved messages (the case that used to corrupt the display):" -ForegroundColor DarkGray
     Start-ProgressScope {
         for ($i = 1; $i -le 60; $i++) {
-            Write-ProgressBar -Activity 'Analyse' -Current $i -Total 60 -Status "fichier-$i"
+            Write-ProgressBar -Activity 'Analysis' -Current $i -Total 60 -Status "file-$i"
             if ($i % 5 -eq 0) {
-                Write-StatusMessage "conflit sur fichier-$i.jpg" -Type Warning
+                Write-StatusMessage "conflict on file-$i.jpg" -Type Warning
             }
             Start-Sleep -Milliseconds 25
         }
-        Write-ProgressBar -Activity 'Analyse' -Completed
+        Write-ProgressBar -Activity 'Analysis' -Completed
     }
 
     Write-Host ""
-    Write-Host "  Deux barres simultanees :" -ForegroundColor DarkGray
+    Write-Host "  Two simultaneous bars:" -ForegroundColor DarkGray
     Start-ProgressScope {
         for ($i = 1; $i -le 40; $i++) {
             Write-ProgressBar -Activity 'Scan' -Current $i -Total 40
@@ -371,10 +371,10 @@ function Invoke-VisualDemo {
         Write-ProgressBar -Activity 'Hash' -Completed -Id 1
     }
 
-    Write-Summary "Resume"
-    Write-StatusMessage "Traites : 60" -Type Info
-    Write-StatusMessage "Reussis : 58" -Type Success
-    Write-StatusMessage "Echecs  : 2" -Type Error
+    Write-Summary "Summary"
+    Write-StatusMessage "Processed: 60" -Type Info
+    Write-StatusMessage "Succeeded: 58" -Type Success
+    Write-StatusMessage "Failed:    2" -Type Error
 }
 
 function Invoke-UiBackendCheck {
@@ -393,8 +393,8 @@ function Invoke-UiBackendCheck {
 
     Write-Host ""
     Write-Host ("=" * 66) -ForegroundColor Magenta
-    Write-Host "  PS7-Core.UI - backend $Backend" -ForegroundColor Magenta
-    Write-Host "  PowerShell $($PSVersionTable.PSVersion)   encodage sortie : $([Console]::OutputEncoding.WebName)"
+    Write-Host "  PS7-Core.UI - $Backend backend" -ForegroundColor Magenta
+    Write-Host "  PowerShell $($PSVersionTable.PSVersion)   output encoding: $([Console]::OutputEncoding.WebName)"
     Write-Host ("=" * 66) -ForegroundColor Magenta
 
     try {
@@ -402,12 +402,12 @@ function Invoke-UiBackendCheck {
     }
     catch {
         Write-Host ""
-        Write-Host "  Backend '$Backend' indisponible : $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host "  Backend '$Backend' unavailable: $($_.Exception.Message)" -ForegroundColor Yellow
         return 0
     }
 
     if ($ctx.Backend -ne $Backend) {
-        Write-Host "  Backend resolu inattendu : $($ctx.Backend)" -ForegroundColor Red
+        Write-Host "  Unexpected resolved backend: $($ctx.Backend)" -ForegroundColor Red
         return 1
     }
 
@@ -417,12 +417,12 @@ function Invoke-UiBackendCheck {
     Write-Host ""
     Write-Host ("=" * 66) -ForegroundColor Magenta
     if ($OnlyVisual) {
-        Write-Host "  Rendu termine (aucune assertion executee)." -ForegroundColor Green
+        Write-Host "  Rendering finished (no assertion run)." -ForegroundColor Green
         return 0
     }
 
     $color = if ($script:Checks.Fail) { 'Red' } else { 'Green' }
-    Write-Host "  Robustesse : PASS $($script:Checks.Pass)  FAIL $($script:Checks.Fail)  SKIP $($script:Checks.Skip)" -ForegroundColor $color
+    Write-Host "  Robustness: PASS $($script:Checks.Pass)  FAIL $($script:Checks.Fail)  SKIP $($script:Checks.Skip)" -ForegroundColor $color
     foreach ($f in $script:CheckFailures) {
         Write-Host "    - $f" -ForegroundColor Red
     }

@@ -1,26 +1,26 @@
 ﻿<#
 .SYNOPSIS
-    Fixe la version de PS7-Core dans les quatre manifestes.
+    Sets the PS7-Core version in the four manifests.
 
 .DESCRIPTION
-    `ModuleVersion` du manifeste racine fait foi pour toute la bibliothèque, et
-    les quatre manifestes portent le même numéro (vérifié par la CI). Ce script
-    réécrit la ligne `ModuleVersion` de chacun, en conservant l'encodage (UTF-8
-    avec BOM) et les fins de ligne du fichier.
+    `ModuleVersion` of the root manifest is authoritative for the whole library,
+    and the four manifests carry the same number (checked by CI). This script
+    rewrites the `ModuleVersion` line of each one, preserving the encoding (UTF-8
+    with BOM) and the line endings of the file.
 
-    Une fois la modification fusionnée sur main, le workflow 02-tag-sync crée le
-    tag vX.Y.Z et la release GitHub correspondante.
+    Once the change is merged into main, the 02-tag-sync workflow creates the
+    vX.Y.Z tag and the matching GitHub release.
 
 .PARAMETER Version
-    Nouvelle version au format X.Y.Z (versionnage sémantique, sans suffixe :
-    `ModuleVersion` est un System.Version).
+    New version in X.Y.Z format (semantic versioning, without suffix:
+    `ModuleVersion` is a System.Version).
 
 .EXAMPLE
     ./scripts/Update-Version.ps1 -Version 1.5.0
 
 .EXAMPLE
     ./scripts/Update-Version.ps1 -Version 1.5.0 -WhatIf
-    Affiche les fichiers qui seraient modifiés, sans rien écrire.
+    Shows the files that would be changed, without writing anything.
 #>
 
 #Requires -Version 7.0
@@ -28,7 +28,7 @@
 [CmdletBinding(SupportsShouldProcess)]
 param (
     [Parameter(Mandatory)]
-    [ValidatePattern('^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$', ErrorMessage = "'{0}' n'est pas une version X.Y.Z valide.")]
+    [ValidatePattern('^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$', ErrorMessage = "'{0}' is not a valid X.Y.Z version.")]
     [string]$Version
 )
 
@@ -50,12 +50,12 @@ foreach ($path in $manifests) {
     $content = [System.IO.File]::ReadAllText($path)
     $found = [regex]::Matches($content, $pattern)
     if ($found.Count -ne 1) {
-        throw "$path : $($found.Count) ligne(s) ModuleVersion trouvée(s), 1 attendue."
+        throw "${path}: $($found.Count) ModuleVersion line(s) found, 1 expected."
     }
 
     $current = [regex]::Match($content, "(?m)^\s*ModuleVersion\s*=\s*'([^']*)'").Groups[1].Value
     if ($current -eq $Version) {
-        Write-Verbose "$path : déjà en $Version."
+        Write-Verbose "${path}: already at $Version."
         continue
     }
 
