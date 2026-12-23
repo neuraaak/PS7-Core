@@ -9,6 +9,8 @@ tag was created).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-23
+
 ### Changed
 
 - All the text of the repository is now in English: documentation, comments,
@@ -106,6 +108,7 @@ No code change in the module.
 - First standalone version, PowerShell 7 only: `Assert-PowerShell7` guard,
   Spectre.Console console UI, file and string hashing.
 
-[Unreleased]: https://github.com/neuraaak/PS7-Core/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/neuraaak/PS7-Core/compare/v1.4.2...HEAD
+[1.4.2]: https://github.com/neuraaak/PS7-Core/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/neuraaak/PS7-Core/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/neuraaak/PS7-Core/releases/tag/v1.4.0

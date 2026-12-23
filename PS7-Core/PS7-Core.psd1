@@ -6,7 +6,7 @@
     # library: the four manifests move together. The submodules never ship on
     # their own — the junction targets the parent and consumers import PS7-Core —
     # so a version of their own would inform nobody and drift instead.
-    ModuleVersion        = '1.4.1'
+    ModuleVersion        = '1.4.2'
 
     # ID used to uniquely identify this module
     GUID                 = '2dc68349-bad7-414e-aff0-b0e58bf64d47'
@@ -84,6 +84,10 @@
             # Cumulative history for the whole library. The submodule manifests
             # carry none: one version, one changelog.
             ReleaseNotes = @'
+1.4.2
+- All text is now in English: help, comments, release notes and documentation.
+  No change in behavior.
+
 1.4.1
 - First version published on the PowerShell Gallery. No code change.
 
